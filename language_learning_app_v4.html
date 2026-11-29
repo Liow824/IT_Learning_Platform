@@ -263,19 +263,95 @@
     .category-label {font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:14px 0 7px;}
     .example-list {display:flex;flex-wrap:wrap;gap:6px;}
     .example-chip {border:1px solid #34445f;background:#17263c;border-radius:7px;padding:4px 8px;font-size:.78rem;color:#e5eefb;}
+    /* Page switcher (title dropdown) */
+    .page-switcher {position:relative;display:inline-block;}
+    .page-switch {display:inline-flex;align-items:center;gap:.35em;font:inherit;color:inherit;letter-spacing:inherit;background:transparent;border:1px solid transparent;border-radius:14px;padding:2px 12px 4px;margin-left:-13px;cursor:pointer;}
+    .page-switch:hover,.page-switch[aria-expanded="true"] {background:#101827;border-color:var(--border);}
+    .page-caret {width:.55em;height:.55em;color:var(--muted);flex:none;transition:transform .15s ease;}
+    .page-switch[aria-expanded="true"] .page-caret {transform:rotate(180deg);}
+    .page-menu {position:absolute;z-index:20;top:calc(100% + 6px);left:-13px;width:min(360px,calc(100vw - 24px));display:grid;gap:4px;padding:6px;background:#101827;border:1px solid #34445f;border-radius:14px;box-shadow:var(--shadow);}
+    .page-menu[hidden] {display:none;}
+    .page-menu-item {display:block;text-align:left;width:100%;border:1px solid transparent;background:transparent;color:var(--text);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;letter-spacing:normal;}
+    .page-menu-item strong {display:block;font-size:.98rem;font-weight:700;}
+    .page-menu-item small {display:block;margin-top:3px;color:var(--muted);font-size:.8rem;font-weight:400;line-height:1.45;}
+    .page-menu-item:hover,.page-menu-item:focus-visible {background:#17263c;border-color:#34445f;outline:none;}
+    .page-menu-item[aria-checked="true"] {background:#20324d;border-color:#5372a0;}
+    /* How to Learn page */
+    .learn-page {display:grid;gap:18px;}
+    .learn-intro {margin:0;font-size:1.05rem;line-height:1.7;color:#dbe5f3;padding:18px 20px;border:1px solid var(--border);border-left:3px solid #60a5fa;border-radius:12px;background:#0c1527;}
+    .learn-section {background:rgba(16,24,39,.8);border:1px solid rgba(148,163,184,.12);border-radius:20px;padding:20px;box-shadow:var(--shadow);}
+    .learn-heading {font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:#a9b7cb;margin:0 0 14px;font-weight:700;}
+    .learn-lead {color:#bac7da;font-size:.93rem;line-height:1.6;margin:14px 0 10px;}
+    .learn-section > .learn-lead:first-of-type {margin-top:0;}
+    .learn-note {color:var(--muted);font-size:.86rem;line-height:1.6;margin:14px 0 0;}
+    .learn-grid {display:grid;gap:12px;}
+    .learn-grid.three {grid-template-columns:repeat(3,minmax(0,1fr));}
+    .learn-card,.layer,.stage {border:1px solid var(--border);border-radius:12px;padding:16px;background:#0c1527;}
+    .learn-card h3,.layer h3,.stage h3 {margin:0 0 6px;font-size:1rem;}
+    .learn-card p,.layer p,.stage p {margin:0;color:#ced8e8;font-size:.9rem;line-height:1.6;}
+    .learn-questions,.ask-list {margin:0;padding-left:22px;display:grid;gap:6px;color:#e5eefb;font-size:.95rem;}
+    .ask-list {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;}
+    .learn-path {list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;counter-reset:step;}
+    .learn-path li {counter-increment:step;display:inline-flex;align-items:center;gap:8px;border:1px solid #34445f;background:#17263c;border-radius:999px;padding:7px 12px;font-size:.88rem;}
+    .learn-path li::before {content:counter(step);font-size:.72rem;font-weight:800;color:#0b1220;background:#60a5fa;border-radius:999px;width:18px;height:18px;display:inline-grid;place-items:center;}
+    .learn-path li:not(:last-child)::after {content:"→";color:var(--muted);margin-left:4px;}
+    .lifecycle {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+    .stage-number,.component-number {display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:7px;background:#1b2840;color:#e5eefb;font-size:.75rem;font-weight:800;margin-bottom:8px;}
+    .stage .stage-meta {color:#b6c3d6;font-size:.84rem;}
+    .layer-stack {display:grid;gap:8px;}
+    .layer:nth-child(1) {border-left:3px solid #c084fc;}
+    .layer:nth-child(2) {border-left:3px solid #22d3ee;}
+    .layer:nth-child(3) {border-left:3px solid #4ade80;}
+    .layer .layer-examples {color:#e5eefb;font-weight:600;margin-bottom:4px;}
+    .start-actions {display:flex;flex-wrap:wrap;gap:10px;}
+    .start-btn {text-align:left;border:1px solid #34445f;background:#17263c;color:var(--text);border-radius:12px;padding:12px 16px;cursor:pointer;font:inherit;min-width:220px;}
+    .start-btn:hover {border-color:#60a5fa;background:#20324d;}
+    .start-btn strong {display:block;font-size:.98rem;}
+    .start-btn small {display:block;color:#a9b7cb;margin-top:3px;font-size:.82rem;}
+    /* Language Differences page */
+    #page-components {display:grid;gap:16px;max-width:820px;}
+    .component-picker {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+    .component-picker label {font-weight:700;font-size:.92rem;color:#c8d4e6;}
+    .component-picker select {font:inherit;font-size:.95rem;color:var(--text);background:#101827;border:1px solid #34445f;border-radius:10px;padding:9px 12px;min-width:260px;cursor:pointer;}
+    .component-picker select:hover {border-color:#60a5fa;}
+    .component-card {background:#0f1420;border:1px solid #2a3346;border-radius:16px;padding:14px;}
+    .component-head {text-align:center;border:1px solid #2a3346;background:#171d2b;border-radius:12px;padding:16px;margin-bottom:6px;}
+    .component-head h2 {margin:0 0 6px;font-size:1.15rem;}
+    .component-head p {margin:0;color:var(--muted);font-size:.85rem;}
+    .component-list {list-style:none;margin:0;padding:0;}
+    .component-item {display:flex;gap:12px;padding:12px 4px;}
+    .component-item+.component-item {border-top:1px solid #1d2535;}
+    .component-number {margin:0;flex:none;}
+    .component-body {min-width:0;}
+    .component-body h3 {margin:2px 0 4px;font-size:.98rem;}
+    .component-desc {margin:0 0 4px;color:var(--muted);font-size:.84rem;line-height:1.5;}
+    .component-specific {margin:0;color:#e5eefb;font-size:.9rem;line-height:1.6;}
+    .component-example {display:block;margin-top:6px;padding:6px 9px;border-radius:7px;background:#0b1220;border:1px solid #22304a;color:#9fd3ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+    .ecosystem {background:rgba(16,24,39,.8);border:1px solid rgba(148,163,184,.12);border-radius:16px;padding:18px;}
+    .table-wrap {overflow-x:auto;}
+    .eco-table {width:100%;border-collapse:collapse;font-size:.88rem;}
+    .eco-table th,.eco-table td {text-align:left;padding:9px 10px;border-bottom:1px solid #1d2535;vertical-align:top;}
+    .eco-table thead th {color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;}
+    .eco-table tbody th {white-space:nowrap;}
+    .eco-table td {color:#ced8e8;}
+    .eco-table .eco-value {color:#e5eefb;font-weight:600;}
+    @media(max-width:860px){.learn-grid.three,.lifecycle{grid-template-columns:1fr 1fr;}}
+    @media(max-width:560px){.learn-grid.three,.lifecycle,.ask-list{grid-template-columns:1fr;}.component-picker select{min-width:0;width:100%;}.eco-table tbody th{white-space:normal;}}
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <div class="locale-control" role="group" aria-label="Display language"><button id="localeEn" type="button" lang="en" aria-pressed="true">English</button><button id="localeZh" type="button" lang="zh-CN" aria-pressed="false">简体中文</button></div>
-      <h1 class="title">Language</h1>
+      <h1 class="title"><span class="page-switcher"><button id="pageSwitch" class="page-switch" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pageMenu"><span id="pageSwitchLabel">Language</span><svg class="page-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pageMenu" class="page-menu" role="menu" hidden></span></span></h1>
       <div class="subtitle">
         Explore programming languages by area, compare their differences, and discover the technologies connected to each language.
       </div>
     </div>
 
-    <div class="panel">
+    <div id="page-learn" class="page learn-page" hidden></div>
+    <div id="page-components" class="page" hidden></div>
+    <div id="page-language" class="page panel">
       <div class="section-title">Areas</div>
       <div id="filterRow" class="filter-row" aria-label="Filter languages"></div>
       <section class="area-explanation" id="areaExplanation" aria-live="polite"><h2 id="areaTitle"></h2><p id="areaDescription"></p></section>
@@ -1780,18 +1856,430 @@
     }
     dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
     dialog.addEventListener("close",()=>lastLanguageButton?.focus());
+    // ---- Page: How to Learn (top-down approach + project lifecycle) ----
+    const learnContent = {
+      en: {
+        intro: "IT Learning Platform is a top-down map of software engineering. Instead of mastering technologies one by one, start with the whole picture: what exists, how the options differ, and why those differences matter. Then go deep only where you need to.",
+        whyTitle: "Why top-down",
+        why: [
+          ["Bottom-up is slow", "Mastering every technology one at a time takes years, and you only see how the pieces connect at the very end."],
+          ["See the map first", "An overview shows what exists, which options compete with each other, and where each one fits in a real project."],
+          ["Go deep on demand", "Once the map is in place, a new language or framework becomes a variation of something you already understand."]
+        ],
+        questionsLead: "A broad overview helps you answer three questions:",
+        questions: ["What do I already know?", "What do I not know yet?", "What important knowledge do I not even know exists?"],
+        pathTitle: "The learning path",
+        path: ["Technology landscape", "Categories", "Individual technologies", "Relationships", "Features", "Implementation", "Practical understanding"],
+        lifecycleTitle: "The software project lifecycle",
+        lifecycleLead: "Every software project moves through these stages. Knowing them tells you why each technology exists and when you will need it.",
+        stages: [
+          ["Requirements", "Decide what the system must do, and for whom.", "User stories, scope, acceptance criteria", "Engineering fundamentals, domain modelling"],
+          ["Design", "Decide how the system is structured: architecture, data model, APIs, and which languages and frameworks to use.", "Architecture diagram, data model, API contract", "Programming languages, frameworks & architecture, databases"],
+          ["Implementation", "Write the frontend, backend and database code.", "Source code, code reviews", "Programming languages, frameworks, backend, databases"],
+          ["Testing", "Check that the system works correctly and safely.", "Unit, integration and end-to-end tests", "Testing, debugging, security"],
+          ["Deployment", "Build, package and release the software to users.", "CI/CD pipeline, hosting, containers", "DevOps & deployment"],
+          ["Operation & Maintenance", "Monitor, fix problems, upgrade dependencies and add features, which leads back to new requirements.", "Logs, monitoring, bug fixes, releases", "DevOps, debugging, security"]
+        ],
+        stageLabels: {output: "Typical outputs", knowledge: "Knowledge involved"},
+        crossCutting: "In practice the stages overlap, and many teams repeat them in short iterations. Security, testing, debugging and AI-assisted engineering run through every stage.",
+        layersTitle: "Where things sit: three layers",
+        layers: [
+          ["Layer 3 · Framework & Ecosystem", "Flutter, React, Next.js, Spring Boot, ASP.NET Core", "How to build software with existing tools"],
+          ["Layer 2 · Programming Language", "Dart, Java, JavaScript, C#, Python", "Syntax, how the language runs, its special features"],
+          ["Layer 1 · Engineering Fundamentals", "OOP, data structures, concurrency, networking, databases, design patterns", "Knowledge that carries across every language and framework"]
+        ],
+        layersNote: "Learn the lower layers once, and switching the layer above becomes much cheaper.",
+        askTitle: "Six questions to ask about any technology",
+        ask: ["What is it?", "What problem does it solve?", "When should it be used?", "When should it not be used?", "What are its drawbacks?", "How do I verify it works correctly?"],
+        askNote: "Questions 4 and 5 separate someone who only uses a technology from someone who understands it.",
+        startTitle: "Start here",
+        startLead: "The first available module is Programming Languages.",
+        startLanguage: "Explore languages by area",
+        startComponents: "Compare what each language is made of"
+      },
+      zh: {
+        intro: "IT Learning Platform 是一张自上而下的软件工程学习地图。不必逐一精通每项技术，而是先看清全貌：有哪些东西、各种选择有什么区别、这些区别为什么重要。然后只在需要的地方深入。",
+        whyTitle: "为什么自上而下",
+        why: [
+          ["自下而上太慢", "逐一精通每项技术需要好几年，而且要到最后才看得出它们之间如何连接。"],
+          ["先看地图", "整体视角让你知道有哪些技术、哪些选择彼此竞争，以及它们在真实项目中的位置。"],
+          ["按需深入", "有了整体地图，新的语言或框架就只是你已理解之物的一种变体。"]
+        ],
+        questionsLead: "整体视角帮助你回答三个问题：",
+        questions: ["我已经知道什么？", "我还不知道什么？", "有哪些重要的知识，我甚至不知道它存在？"],
+        pathTitle: "学习路径",
+        path: ["技术全景", "技术分类", "具体技术", "技术之间的关系", "功能特性", "实现方式", "实际理解"],
+        lifecycleTitle: "软件项目生命周期",
+        lifecycleLead: "每个软件项目都会经历这些阶段。了解它们，你就知道每项技术为什么存在、什么时候会用到。",
+        stages: [
+          ["需求分析", "确定系统需要做什么、为谁而做。", "用户故事、范围、验收标准", "软件工程基础、领域建模"],
+          ["设计", "确定系统的结构：架构、数据模型、API，以及使用哪些语言和框架。", "架构图、数据模型、API 约定", "编程语言、框架与架构、数据库"],
+          ["开发实现", "编写前端、后端与数据库代码。", "源代码、代码审查", "编程语言、框架、后端、数据库"],
+          ["测试", "确认系统运行正确且安全。", "单元测试、集成测试、端到端测试", "测试、调试、安全"],
+          ["部署", "构建、打包并把软件发布给用户。", "CI/CD 流水线、托管、容器", "DevOps 与部署"],
+          ["运维与维护", "监控、修复问题、升级依赖并增加功能，从而带出新的需求。", "日志、监控、缺陷修复、版本发布", "DevOps、调试、安全"]
+        ],
+        stageLabels: {output: "常见产出", knowledge: "涉及知识"},
+        crossCutting: "实际工作中各阶段会互相重叠，很多团队会以短周期反复迭代。安全、测试、调试与 AI 辅助开发贯穿每一个阶段。",
+        layersTitle: "知识的位置：三个层次",
+        layers: [
+          ["第 3 层 · 框架与生态", "Flutter、React、Next.js、Spring Boot、ASP.NET Core", "如何利用现有工具开发软件"],
+          ["第 2 层 · 编程语言", "Dart、Java、JavaScript、C#、Python", "语言语法、运行机制、特有功能"],
+          ["第 1 层 · 工程基础", "OOP、数据结构、并发、网络、数据库、设计模式", "跨语言、跨框架的通用技术知识"]
+        ],
+        layersNote: "底层知识只需学一次，之后更换上层的语言或框架会容易得多。",
+        askTitle: "面对任何技术都要问的六个问题",
+        ask: ["它是什么？", "它解决了什么问题？", "在什么情况下使用？", "在什么情况下不应该使用？", "它有什么缺点？", "我如何验证它的实现是正确的？"],
+        askNote: "第 4 和第 5 个问题，能区分只会使用技术的人和真正理解技术的人。",
+        startTitle: "从这里开始",
+        startLead: "目前开放的第一个模块是编程语言。",
+        startLanguage: "按领域探索编程语言",
+        startComponents: "比较每门语言的组成部分"
+      }
+    };
+    const pages = [
+      {id:"learn", en:"How to Learn", zh:"学习方法", subEn:"A top-down way to learn software engineering: see the whole map first, then go deep where it matters.", subZh:"自上而下学习软件工程：先看清整张地图，再在重要的地方深入。"},
+      {id:"language", en:"Language", zh:"编程语言", subEn:"Explore programming languages by area, compare their differences, and discover the technologies connected to each language.", subZh:"按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。"},
+      {id:"components", en:"Language Differences", zh:"语言差异", subEn:"Every programming language is built from the same nine components. Pick a language to see how it fills in each one.", subZh:"每门编程语言都由相同的九个部分组成。选择一门语言，看看它在每个部分的具体做法。"}
+    ];
+    // ---- Page: Language Components (what every programming language is made of) ----
+    // Each component keeps a fixed position; the language picker only swaps the per-language text.
+    const languageComponents = [
+      {id:"syntax", name:"Syntax & Semantics", zhName:"语法与语义", en:"The rules for writing code, and what that code means", zh:"语法规则，以及代码代表什么意义", overview:"if, else, for, while"},
+      {id:"dataTypes", name:"Data Types", zhName:"数据类型", en:"What kinds of data the language can represent and process", zh:"可以表达和处理什么类型的数据", overview:"String, Integer, Boolean"},
+      {id:"typeSystem", name:"Type System", zhName:"类型系统", en:"How data types are checked and managed", zh:"如何检查和管理数据类型", overview:"Static typing, Dynamic typing"},
+      {id:"operators", name:"Operators", zhName:"运算符", en:"How calculations and logical decisions are written", zh:"如何进行计算与逻辑判断", overview:"+, -, ==, &&"},
+      {id:"controlFlow", name:"Control Flow", zhName:"控制流程", en:"How the order of execution is controlled", zh:"如何控制程序执行顺序", overview:"Condition, Loop"},
+      {id:"functions", name:"Functions", zhName:"函数", en:"How code is organised and reused", zh:"如何组织及重复执行代码", overview:"Function, Parameter, Return"},
+      {id:"paradigms", name:"Programming Paradigms", zhName:"编程范式", en:"Which styles of programming the language supports", zh:"语言支持哪些编程方式", overview:"OOP, Functional, Procedural"},
+      {id:"features", name:"Language Features", zhName:"语言特性", en:"Special capabilities the language provides", zh:"语言提供的特殊编程能力", overview:"Generics, Closures, Mixins"},
+      {id:"errors", name:"Error Handling", zhName:"错误处理", en:"How errors are expressed and handled", zh:"如何表达和处理程序错误", overview:"Exception, try/catch"}
+    ];
+    // Supporting ecosystem: not part of the language itself, but needed to use it.
+    const ecosystemParts = [
+      {id:"stdlib", name:"Standard Library", en:"Ready-made common functionality", zh:"提供常见的现成功能"},
+      {id:"build", name:"Compiler / Interpreter", en:"Translates or executes the code", zh:"转换、编译或解释执行代码"},
+      {id:"runtime", name:"Runtime", en:"The environment the program runs in", zh:"提供程序运行环境"},
+      {id:"tools", name:"SDK / CLI", en:"Development tools and command-line interface", zh:"开发工具及命令行接口"},
+      {id:"packages", name:"Package Manager", en:"Installs and manages third-party code", zh:"安装及管理第三方代码"}
+    ];
+    // Per language: c = components {id: [English, 简体中文, code/keyword example]}, eco = ecosystem tool names.
+    const componentProfiles = {
+      "JavaScript": {
+        c: {
+          syntax: ["C-style braces and semicolons (semicolons are optional). The same code runs in browsers and in runtimes such as Node.js.", "C 风格的大括号与分号（分号可省略）。同一套代码可在浏览器及 Node.js 等运行时执行。", "if (x) { } else { }  ·  for (const item of list)"],
+          dataTypes: ["Seven primitives (number, bigint, string, boolean, null, undefined, symbol) plus objects. All ordinary numbers are 64-bit floating point.", "七种基本类型（number、bigint、string、boolean、null、undefined、symbol）加上 object。普通数字一律是 64 位浮点数。", "42, 10n, \"text\", true, null, undefined, {}, []"],
+          typeSystem: ["Dynamic and weakly typed: variables have no fixed type and values are converted automatically, which can surprise you.", "动态、弱类型：变量没有固定类型，值会被自动转换，有时会产生意外结果。", "\"5\" * 2 === 10  ·  \"5\" + 2 === \"52\""],
+          operators: ["== converts types before comparing, === does not. Modern operators handle missing values safely.", "== 会先转换类型再比较，=== 不会。新版运算符可安全处理空值。", "===, !==, ??, ?., ..."],
+          controlFlow: ["if/else, switch, for, for...of, while. Asynchronous code is ordered with an event loop, Promises and async/await.", "if/else、switch、for、for...of、while。异步代码通过 Event Loop、Promise 和 async/await 控制顺序。", "for (const x of items)  ·  await fetch(url)"],
+          functions: ["Functions are first-class values: they can be stored, passed and returned. Arrow functions give a short syntax.", "函数是一等公民：可以赋值、传递和返回。箭头函数提供简短写法。", "const add = (a, b) => a + b;"],
+          paradigms: ["Multi-paradigm: prototype-based OOP (with class syntax), functional and event-driven programming.", "多范式：基于原型的 OOP（提供 class 语法）、函数式及事件驱动编程。", "class, prototype, map/filter, events"],
+          features: ["Closures, Promises with async/await, destructuring, spread syntax and modules.", "闭包、Promise 与 async/await、解构赋值、展开语法及模块。", "const { name, ...rest } = user;"],
+          errors: ["Exceptions with try/catch/finally. Any value can be thrown; failed Promises are handled with catch or try around await.", "使用 try/catch/finally 处理异常。可以抛出任何值；失败的 Promise 通过 catch 或在 await 外包 try 处理。", "try { await save() } catch (e) { }"]
+        },
+        eco: {stdlib:"Built-in objects + Web APIs / Node.js APIs", build:"JIT engine (e.g. V8)", runtime:"Browser, Node.js, Deno, Bun", tools:"node CLI", packages:"npm"}
+      },
+      "TypeScript": {
+        c: {
+          syntax: ["JavaScript syntax plus type annotations. Every valid JavaScript program is also TypeScript syntax.", "JavaScript 语法加上类型标注。所有合法的 JavaScript 程序在语法上也是 TypeScript。", "let count: number = 0;"],
+          dataTypes: ["The JavaScript types, plus type-level tools such as tuples, enums, union types and literal types.", "包含 JavaScript 的类型，并增加元组、枚举、联合类型、字面量类型等类型工具。", "string | null,  [number, string],  \"ok\" | \"error\""],
+          typeSystem: ["Static and structural: types are checked at compile time and match by shape, not by name. Types are erased in the output JavaScript.", "静态、结构化类型：在编译时检查，按结构而不是名称匹配。编译后的 JavaScript 中类型会被移除。", "interface User { id: number }"],
+          operators: ["Same runtime operators as JavaScript, plus type operators that only exist at compile time.", "运行时运算符与 JavaScript 相同，另有只在编译时存在的类型运算符。", "keyof, typeof, as, !, satisfies"],
+          controlFlow: ["Same as JavaScript. The compiler also narrows types after checks (control-flow analysis).", "与 JavaScript 相同。编译器会在条件判断后自动收窄类型（控制流分析）。", "if (typeof v === \"string\") v.toUpperCase()"],
+          functions: ["JavaScript functions with typed parameters and return values, optional parameters, overloads and generics.", "带类型的参数和返回值的 JavaScript 函数，支持可选参数、重载和泛型。", "function first<T>(xs: T[]): T | undefined"],
+          paradigms: ["Same as JavaScript: OOP with classes and interfaces, functional and event-driven programming.", "与 JavaScript 相同：使用类与接口的 OOP、函数式及事件驱动编程。", "class, interface, implements"],
+          features: ["Generics, interfaces, union and intersection types, mapped and conditional types, decorators.", "泛型、接口、联合与交叉类型、映射类型与条件类型、装饰器。", "type ReadOnly<T> = { readonly [K in keyof T]: T[K] }"],
+          errors: ["JavaScript exceptions. With strict settings the caught value is typed unknown, so you must check it before use.", "使用 JavaScript 的异常机制。在严格模式下 catch 到的值类型为 unknown，使用前必须先检查。", "catch (e) { if (e instanceof Error) … }"]
+        },
+        eco: {stdlib:"JavaScript built-ins + type declarations (lib.d.ts)", build:"tsc compiler (or esbuild / swc)", runtime:"Any JavaScript runtime", tools:"tsc CLI", packages:"npm"}
+      },
+      "Python": {
+        c: {
+          syntax: ["Indentation defines code blocks instead of braces. Designed to read close to plain English.", "用缩进而不是大括号划分代码块。设计目标是接近英文的可读性。", "if x > 0:\n    print(\"positive\")"],
+          dataTypes: ["int (unlimited size), float, str, bool, None, and built-in collections: list, tuple, dict and set.", "int（无大小上限）、float、str、bool、None，以及内置集合 list、tuple、dict、set。", "42, 3.14, \"hi\", True, None, [1, 2], {\"a\": 1}"],
+          typeSystem: ["Dynamic but strongly typed: no silent conversions between unrelated types. Optional type hints are checked by external tools such as mypy.", "动态但强类型：不同类型之间不会被悄悄转换。可选的类型提示由 mypy 等外部工具检查。", "def area(r: float) -> float:"],
+          operators: ["Logic uses words (and, or, not). Includes floor division, power, identity and membership operators.", "逻辑运算使用单词（and、or、not）。另有整除、幂、身份及成员运算符。", "//, **, is, in, :="],
+          controlFlow: ["if/elif/else, for over any iterable, while, and match statements for pattern matching (3.10+).", "if/elif/else、遍历任意可迭代对象的 for、while，以及用于模式匹配的 match（3.10 起）。", "for name in names:  ·  match cmd:"],
+          functions: ["def with default and keyword arguments, *args/**kwargs, lambdas. Functions are first-class objects.", "使用 def 定义，支持默认参数、关键字参数、*args/**kwargs 和 lambda。函数是一等对象。", "def greet(name, greeting=\"Hi\"):"],
+          paradigms: ["Multi-paradigm: procedural scripts, class-based OOP and functional tools.", "多范式：过程式脚本、基于类的 OOP 以及函数式工具。", "class, def, map, comprehensions"],
+          features: ["Decorators, generators, comprehensions, context managers (with) and special \"dunder\" methods.", "装饰器、生成器、推导式、上下文管理器（with）以及特殊的 dunder 方法。", "[x * 2 for x in nums]  ·  with open(f) as file:"],
+          errors: ["Exceptions with try/except/else/finally and raise. Python style often tries first and handles failure (EAFP).", "使用 try/except/else/finally 和 raise 处理异常。Python 习惯先尝试再处理失败（EAFP）。", "try: … except ValueError as e: …"]
+        },
+        eco: {stdlib:"Large \"batteries included\" standard library", build:"CPython interpreter (compiles to bytecode)", runtime:"CPython (also PyPy)", tools:"python CLI, venv", packages:"pip (PyPI), also uv / Poetry"}
+      },
+      "Java": {
+        c: {
+          syntax: ["C-style braces and semicolons. Code lives inside classes; a program starts from a main method.", "C 风格的大括号与分号。代码写在类之中，程序从 main 方法开始执行。", "public static void main(String[] args) { }"],
+          dataTypes: ["Eight primitives (int, long, double, boolean, char…) plus reference types such as String, arrays, classes and records.", "八种基本类型（int、long、double、boolean、char 等）以及 String、数组、类、record 等引用类型。", "int n = 5;  String s = \"hi\";  record Point(int x, int y)"],
+          typeSystem: ["Static, strong and nominal: types are declared or inferred (var) and checked by the compiler. Generic types are erased at runtime.", "静态、强类型、按名称匹配：类型需声明或用 var 推断，由编译器检查。泛型在运行时会被擦除。", "List<String> names = new ArrayList<>();"],
+          operators: ["No operator overloading. For objects, == compares references, so use equals() to compare content.", "不支持运算符重载。对象使用 == 比较的是引用，比较内容要用 equals()。", "a.equals(b),  instanceof,  ? :"],
+          controlFlow: ["if/else, switch (also as an expression), for, enhanced for, while and do-while.", "if/else、switch（也可作为表达式）、for、增强 for、while、do-while。", "for (String n : names)  ·  case A -> 1;"],
+          functions: ["Functions are methods inside classes. Supports overloading; lambdas and method references since Java 8.", "函数是写在类中的方法。支持重载；Java 8 起支持 lambda 与方法引用。", "names.forEach(n -> System.out.println(n));"],
+          paradigms: ["Class-based OOP first, with functional style added through lambdas and the Stream API.", "以基于类的 OOP 为主，通过 lambda 和 Stream API 加入函数式风格。", "class, interface, extends, stream()"],
+          features: ["Generics, interfaces with default methods, annotations, records, sealed classes, virtual threads.", "泛型、带默认方法的接口、注解、record、sealed 类、虚拟线程。", "@Override,  sealed interface Shape permits …"],
+          errors: ["Exceptions with try/catch/finally. Checked exceptions must be declared or caught; try-with-resources closes resources.", "使用 try/catch/finally。受检异常必须声明或捕获；try-with-resources 会自动关闭资源。", "void read() throws IOException"]
+        },
+        eco: {stdlib:"Java SE API (java.util, java.io, java.net…)", build:"javac compiles to JVM bytecode", runtime:"JVM (JIT compiler + garbage collector)", tools:"JDK (java, javac, jshell)", packages:"Maven or Gradle (Maven Central)"}
+      },
+      "C#": {
+        c: {
+          syntax: ["C-style braces and semicolons. Modern C# allows top-level statements, so small programs need no Main class.", "C 风格的大括号与分号。新版 C# 支持顶层语句，小程序无需 Main 类。", "Console.WriteLine(\"Hello\");"],
+          dataTypes: ["Value types (int, double, decimal, bool, struct) and reference types (string, class, record, arrays).", "值类型（int、double、decimal、bool、struct）与引用类型（string、class、record、数组）。", "decimal price = 9.99m;  record User(string Name);"],
+          typeSystem: ["Static, strong and nominal, with inference (var). Nullable reference types warn about possible nulls. Generics keep their types at runtime.", "静态、强类型、按名称匹配，支持 var 推断。可空引用类型会对可能的 null 发出警告。泛型在运行时保留类型信息。", "string? name = null;"],
+          operators: ["Operators can be overloaded. Includes null-safe and pattern operators.", "运算符可以重载。提供空值安全与模式匹配相关运算符。", "??, ?., is, switch expression, =>"],
+          controlFlow: ["if/else, switch with pattern matching, for, foreach, while, do-while.", "if/else、支持模式匹配的 switch、for、foreach、while、do-while。", "foreach (var item in list)"],
+          functions: ["Methods, local functions, lambdas and delegates. Optional and named parameters.", "方法、局部函数、lambda 和委托。支持可选参数与命名参数。", "Func<int, int> square = x => x * x;"],
+          paradigms: ["Mainly OOP, with strong functional support (LINQ, lambdas, records, pattern matching).", "以 OOP 为主，并具有较强的函数式支持（LINQ、lambda、record、模式匹配）。", "class, interface, LINQ"],
+          features: ["LINQ, async/await, properties, events, extension methods, generics, pattern matching.", "LINQ、async/await、属性、事件、扩展方法、泛型、模式匹配。", "users.Where(u => u.Active).Select(u => u.Name)"],
+          errors: ["Exceptions with try/catch/finally; none are checked. Filters (when) and using statements for cleanup.", "使用 try/catch/finally 处理异常，均为非受检异常。支持异常过滤（when）及用于清理资源的 using。", "catch (HttpRequestException e) when (e.StatusCode == …)"]
+        },
+        eco: {stdlib:".NET Base Class Library", build:"Roslyn compiler to IL", runtime:"CLR (.NET runtime, JIT + GC)", tools:".NET SDK, dotnet CLI", packages:"NuGet"}
+      },
+      "Dart": {
+        c: {
+          syntax: ["C-style braces and semicolons, similar to Java and JavaScript. Program starts from main().", "C 风格的大括号与分号，与 Java、JavaScript 相似。程序从 main() 开始。", "void main() { print(\"Hello\"); }"],
+          dataTypes: ["Everything is an object: int, double, String, bool, List, Map, Set, and records (Dart 3).", "一切皆对象：int、double、String、bool、List、Map、Set，以及 record（Dart 3）。", "final scores = <String, int>{\"a\": 1};"],
+          typeSystem: ["Static and sound with type inference. Sound null safety: a type cannot hold null unless marked with ?.", "静态、可靠（sound）类型，支持类型推断。可靠的空安全：类型除非加 ? 否则不能为 null。", "String? nickname;  late final int id;"],
+          operators: ["Null-aware operators, cascades for calling several methods on one object, and integer division.", "空值感知运算符、用于对同一对象连续调用的级联运算符，以及整除运算符。", "??, ?., .., ~/, is, as"],
+          controlFlow: ["if/else, for, for-in, while, and switch with pattern matching (Dart 3). Collection if/for inside list literals.", "if/else、for、for-in、while，以及支持模式匹配的 switch（Dart 3）。列表字面量中可使用 collection if/for。", "[for (var x in xs) if (x > 0) x]"],
+          functions: ["First-class functions, arrow syntax, named parameters (with required) and optional positional parameters.", "一等函数、箭头语法、命名参数（可加 required）及可选位置参数。", "void save({required String id, int retry = 3})"],
+          paradigms: ["Class-based OOP with functional features and strong async support.", "基于类的 OOP，具备函数式特性及完善的异步支持。", "class, mixin, extension, Stream"],
+          features: ["Mixins, extension methods, async/await with Future and Stream, isolates, reified generics.", "Mixin、扩展方法、基于 Future 与 Stream 的 async/await、Isolate、具体化泛型。", "class Bird extends Animal with Flyer"],
+          errors: ["Exceptions with try/on/catch/finally. Exception is for expected failures; Error signals programming bugs.", "使用 try/on/catch/finally 处理异常。Exception 用于可预期的失败，Error 表示程序缺陷。", "try { … } on FormatException catch (e) { … }"]
+        },
+        eco: {stdlib:"Core libraries (dart:core, dart:async, dart:io…)", build:"JIT for development, AOT to native, or compile to JS / Wasm", runtime:"Dart VM or native AOT runtime", tools:"Dart SDK, dart CLI (Flutter SDK adds flutter CLI)", packages:"pub (pub.dev)"}
+      },
+      "Kotlin": {
+        c: {
+          syntax: ["Concise syntax without semicolons. val is read-only and var is mutable; types come after names.", "简洁语法，无需分号。val 为只读，var 为可变；类型写在名称之后。", "val name: String = \"Kotlin\""],
+          dataTypes: ["Int, Long, Double, Boolean, Char, String; read-only and mutable collections; data classes for plain data.", "Int、Long、Double、Boolean、Char、String；只读与可变集合；用 data class 表示数据。", "data class User(val id: Int, val name: String)"],
+          typeSystem: ["Static with inference and built-in null safety: nullable types end with ?. Smart casts after checks.", "静态类型，支持推断，并内建空安全：可空类型以 ? 结尾。判断后自动智能转换（smart cast）。", "val len = name?.length ?: 0"],
+          operators: ["Operators can be overloaded with operator fun. == compares content, === compares references.", "可通过 operator fun 重载运算符。== 比较内容，=== 比较引用。", "?:, ?., !!, .., in, ==="],
+          controlFlow: ["if and when are expressions that return values. for loops over ranges and collections.", "if 与 when 是可以返回值的表达式。for 可遍历区间和集合。", "val label = when (code) { 200 -> \"OK\" else -> \"Error\" }"],
+          functions: ["Top-level functions, default and named arguments, extension functions, lambdas and higher-order functions.", "顶层函数、默认参数与命名参数、扩展函数、lambda 及高阶函数。", "fun String.shout() = uppercase() + \"!\""],
+          paradigms: ["OOP and functional programming are both first-class.", "OOP 与函数式编程都得到完整支持。", "class, object, interface, map/filter"],
+          features: ["Coroutines, extension functions, data and sealed classes, null safety, delegated properties.", "协程、扩展函数、data 类与 sealed 类、空安全、委托属性。", "suspend fun load() = withContext(Dispatchers.IO) { … }"],
+          errors: ["Exceptions without checked exceptions. try is an expression; runCatching wraps results in Result.", "使用异常，但没有受检异常。try 是表达式；runCatching 可将结果包装成 Result。", "val n = runCatching { s.toInt() }.getOrNull()"]
+        },
+        eco: {stdlib:"Kotlin standard library + Java libraries on the JVM", build:"kotlinc to JVM bytecode, JavaScript or native", runtime:"JVM / Android runtime (ART), or native", tools:"Kotlin compiler, Android Studio / IntelliJ", packages:"Gradle or Maven (Maven Central)"}
+      },
+      "Swift": {
+        c: {
+          syntax: ["Clean syntax without semicolons. let is a constant and var is a variable.", "简洁语法，无需分号。let 为常量，var 为变量。", "let greeting = \"Hello\""],
+          dataTypes: ["Int, Double, Bool, String, Character, Array, Dictionary, Set, tuples. Structs and enums are value types.", "Int、Double、Bool、String、Character、Array、Dictionary、Set、元组。struct 与 enum 是值类型。", "struct Point { var x: Double; var y: Double }"],
+          typeSystem: ["Static, strong, with inference. Optionals (?) make the possible absence of a value explicit.", "静态、强类型，支持推断。Optional（?）明确表示值可能不存在。", "var email: String?"],
+          operators: ["Operators can be overloaded and custom operators defined. Arithmetic overflow is an error unless using overflow operators.", "可重载运算符及自定义运算符。算术溢出默认会报错，除非使用溢出运算符。", "??, ..., ..<, &+, ==="],
+          controlFlow: ["if, guard for early exit, exhaustive switch with patterns, for-in, while, repeat-while.", "if、用于提前退出的 guard、必须穷举并支持模式的 switch、for-in、while、repeat-while。", "guard let user else { return }"],
+          functions: ["Functions with argument labels, default values, inout parameters, and closures (including trailing closures).", "函数支持参数标签、默认值、inout 参数，以及闭包（含尾随闭包）。", "func move(from a: Int, to b: Int)"],
+          paradigms: ["Protocol-oriented programming, plus OOP with classes and functional style.", "面向协议编程，并支持基于类的 OOP 和函数式风格。", "protocol, extension, struct, class"],
+          features: ["Optionals, protocol extensions, generics, async/await, actors, property wrappers, ARC memory management.", "Optional、协议扩展、泛型、async/await、actor、属性包装器、ARC 内存管理。", "actor Counter { var value = 0 }"],
+          errors: ["Functions marked throws; callers use do/try/catch, or try? and try! as shortcuts. Result type also available.", "函数用 throws 标记；调用方使用 do/try/catch，或简写 try? 与 try!。也可使用 Result 类型。", "do { try save() } catch { print(error) }"]
+        },
+        eco: {stdlib:"Swift standard library + Foundation", build:"swiftc (LLVM) to native code", runtime:"Native, with ARC (no garbage collector)", tools:"Xcode, Swift toolchain (swift CLI)", packages:"Swift Package Manager"}
+      },
+      "PHP": {
+        c: {
+          syntax: ["Code sits inside <?php tags and can be mixed with HTML. Variables start with $.", "代码写在 <?php 标签内，可以与 HTML 混合。变量以 $ 开头。", "<?php echo \"Hello, $name\"; ?>"],
+          dataTypes: ["int, float, string, bool, null, object, and array, which works as both a list and a key-value map.", "int、float、string、bool、null、object，以及同时可作列表和键值映射的 array。", "$user = [\"id\" => 1, \"name\" => \"Ann\"];"],
+          typeSystem: ["Dynamic and weakly typed (type juggling), with optional parameter, return and property types. declare(strict_types=1) makes them strict.", "动态、弱类型（自动类型转换），可选声明参数、返回值和属性类型。declare(strict_types=1) 可开启严格模式。", "function total(int|float $a): float"],
+          operators: [". joins strings. == compares after conversion, === also compares type. Spaceship for sorting.", ". 用于连接字符串。== 转换后比较，=== 同时比较类型。<=> 用于排序比较。", ".,  ===,  <=>,  ??,  ?->"],
+          controlFlow: ["if/elseif/else, switch, match expression (8.0), for, foreach, while.", "if/elseif/else、switch、match 表达式（8.0）、for、foreach、while。", "foreach ($items as $key => $value)"],
+          functions: ["Functions with typed parameters, named arguments (8.0), closures with use, and short arrow functions.", "支持类型参数、命名参数（8.0）、使用 use 的闭包以及简短的箭头函数。", "$double = fn($x) => $x * 2;"],
+          paradigms: ["Procedural and class-based OOP.", "过程式与基于类的 OOP。", "function, class, interface, trait"],
+          features: ["Traits, attributes, enums (8.1), readonly properties, match, nullsafe operator.", "Trait、Attribute、枚举（8.1）、只读属性、match、空安全运算符。", "enum Status: string { case Active = \"active\"; }"],
+          errors: ["Exceptions and Error objects (both Throwable) with try/catch/finally. Older APIs may still emit warnings instead.", "使用 try/catch/finally 处理 Exception 与 Error（都实现 Throwable）。部分旧 API 仍可能只发出警告。", "catch (PDOException $e) { }"]
+        },
+        eco: {stdlib:"Built-in functions + extensions (PDO, cURL…)", build:"Zend Engine compiles to opcodes (OPcache, JIT since 8.0)", runtime:"PHP-FPM / web server module, or CLI", tools:"php CLI", packages:"Composer (Packagist)"}
+      },
+      "Go": {
+        c: {
+          syntax: ["Small, C-like syntax with braces but no semicolons or parentheses around conditions. gofmt enforces one style.", "精简的类 C 语法，使用大括号，但不需分号，条件也不加括号。gofmt 强制统一格式。", "if err != nil { return err }"],
+          dataTypes: ["int, float64, string, bool, byte, rune, plus slices, maps, structs, pointers and channels.", "int、float64、string、bool、byte、rune，以及 slice、map、struct、指针和 channel。", "ages := map[string]int{\"ann\": 30}"],
+          typeSystem: ["Static and strong with inference (:=). Interfaces are satisfied implicitly by matching methods. Generics since 1.18.", "静态、强类型，用 := 推断。接口通过方法匹配隐式实现。1.18 起支持泛型。", "type Reader interface { Read(p []byte) (int, error) }"],
+          operators: ["No operator overloading and no ternary operator. Pointer and channel operators.", "不支持运算符重载，也没有三元运算符。提供指针与 channel 运算符。", "&x, *p, <-ch, :="],
+          controlFlow: ["for is the only loop keyword. if can include a short statement; switch does not fall through; defer runs at function exit.", "for 是唯一的循环关键字。if 可带初始化语句；switch 默认不贯穿；defer 在函数结束时执行。", "for i, v := range items { }"],
+          functions: ["Functions can return multiple values and are first-class. Methods attach to types via receivers.", "函数可返回多个值，并且是一等公民。方法通过接收者绑定到类型。", "func div(a, b int) (int, error)"],
+          paradigms: ["Procedural with lightweight OOP (structs, methods, interfaces, composition). No class inheritance.", "过程式，并以 struct、方法、接口和组合实现轻量 OOP。没有类继承。", "struct, interface, embedding"],
+          features: ["Goroutines and channels for concurrency, defer, implicit interfaces, struct embedding.", "用于并发的 goroutine 与 channel、defer、隐式接口、结构体嵌入。", "go worker(jobs)  ·  select { case v := <-ch: }"],
+          errors: ["Errors are ordinary return values checked with if err != nil. panic/recover only for truly exceptional cases.", "错误是普通的返回值，用 if err != nil 检查。panic/recover 只用于真正的异常情况。", "f, err := os.Open(name)"]
+        },
+        eco: {stdlib:"Rich standard library (net/http, encoding/json…)", build:"go compiler to a single native binary", runtime:"Go runtime (scheduler + GC) built into the binary", tools:"go CLI (build, test, fmt, vet)", packages:"Go modules (go get)"}
+      },
+      "Rust": {
+        c: {
+          syntax: ["C-like braces, but almost everything is an expression. Variables are immutable unless marked mut.", "类 C 的大括号，但几乎一切都是表达式。变量默认不可变，需用 mut 标记可变。", "let mut total = 0;"],
+          dataTypes: ["Sized integers (i32, u64…), f64, bool, char, &str/String, tuples, arrays, Vec, and enums that can carry data.", "定长整数（i32、u64 等）、f64、bool、char、&str/String、元组、数组、Vec，以及可携带数据的 enum。", "enum Shape { Circle(f64), Square(f64) }"],
+          typeSystem: ["Static and strong with inference. Ownership, borrowing and lifetimes are checked at compile time to guarantee memory safety.", "静态、强类型，支持推断。编译期检查所有权、借用和生命周期，以保证内存安全。", "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str"],
+          operators: ["Operators are overloaded through traits. The ? operator propagates errors. No ++ or --.", "通过 trait 重载运算符。? 运算符用于传递错误。没有 ++ 和 --。", "?, &, &mut, .., =>"],
+          controlFlow: ["if, loop, while, for over iterators, and exhaustive match. if and match return values.", "if、loop、while、遍历迭代器的 for，以及必须穷举的 match。if 与 match 都能返回值。", "match shape { Shape::Circle(r) => …, _ => … }"],
+          functions: ["fn with explicit parameter types, closures, and functions as values. The last expression is the return value.", "fn 需显式写参数类型，支持闭包，函数可作为值。最后一个表达式即返回值。", "fn add(a: i32, b: i32) -> i32 { a + b }"],
+          paradigms: ["Multi-paradigm: imperative and functional, with traits instead of class inheritance.", "多范式：命令式与函数式，用 trait 取代类继承。", "struct, impl, trait, iterators"],
+          features: ["Ownership and borrow checker, traits, pattern matching, macros, zero-cost abstractions, fearless concurrency.", "所有权与借用检查器、trait、模式匹配、宏、零成本抽象、安全的并发。", "println!(\"{}\", x);  impl Display for User"],
+          errors: ["No exceptions. Recoverable errors use Result<T, E> and Option; panic! is for unrecoverable bugs.", "没有异常。可恢复错误使用 Result<T, E> 与 Option；panic! 用于不可恢复的错误。", "let n: i32 = s.parse()?;"]
+        },
+        eco: {stdlib:"std library (collections, I/O, threads)", build:"rustc (LLVM) to native code", runtime:"Minimal runtime, no garbage collector", tools:"rustup toolchain, cargo CLI", packages:"Cargo (crates.io)"}
+      },
+      "C": {
+        c: {
+          syntax: ["Braces and semicolons; the origin of the C-style syntax many languages copy. A preprocessor runs before compiling.", "大括号与分号；许多语言沿用的 C 风格语法即源于此。编译前会先运行预处理器。", "#include <stdio.h>\nint main(void) { return 0; }"],
+          dataTypes: ["char, int, long, float, double, bool (C99+), pointers, arrays, struct, union and enum. No built-in string type.", "char、int、long、float、double、bool（C99 起）、指针、数组、struct、union、enum。没有内置字符串类型。", "char name[] = \"Ann\";  struct Point { int x, y; };"],
+          typeSystem: ["Static but weakly typed: implicit conversions and pointer casts let you bypass type checks.", "静态但弱类型：隐式转换和指针强制转换可以绕过类型检查。", "int *p = (int *)malloc(sizeof(int));"],
+          operators: ["Arithmetic, bitwise and pointer operators, including address-of, dereference and pointer arithmetic.", "算术、位运算及指针运算符，包括取地址、解引用和指针运算。", "&x, *p, p->field, <<, ++"],
+          controlFlow: ["if/else, switch (falls through without break), for, while, do-while, goto.", "if/else、switch（没有 break 会贯穿）、for、while、do-while、goto。", "switch (c) { case 'a': …; break; }"],
+          functions: ["Top-level functions only; arguments are passed by value (use pointers to modify). No overloading; function pointers.", "只有顶层函数；参数按值传递（需用指针修改）。不支持重载；支持函数指针。", "void swap(int *a, int *b)"],
+          paradigms: ["Procedural.", "过程式。", "functions + structs"],
+          features: ["Direct memory access through pointers, manual memory management, preprocessor macros.", "通过指针直接访问内存、手动内存管理、预处理宏。", "malloc / free,  #define MAX 10"],
+          errors: ["No exceptions. Functions return error codes, and errno holds details of system errors.", "没有异常。函数通过返回错误码表示错误，errno 保存系统错误详情。", "if (fp == NULL) { perror(\"open\"); }"]
+        },
+        eco: {stdlib:"C standard library (libc: stdio, stdlib, string…)", build:"GCC, Clang or MSVC to native code", runtime:"Minimal C runtime + operating system", tools:"Compiler toolchain, make / CMake", packages:"No official one (vcpkg, Conan)"}
+      }
+    };
+    // ---- Page switching (title dropdown) ----
+    const pageIds = pages.map(p=>p.id);
+    let activePage = (()=>{
+      const fromHash = location.hash.slice(1);
+      if(pageIds.includes(fromHash)) return fromHash;
+      try{const saved=localStorage.getItem("learning-platform-page");if(pageIds.includes(saved))return saved;}catch(e){}
+      return "language";
+    })();
+    let activeComponentLanguage = "";
+    const pageLabel = p => locale==="zh-CN" ? p.zh : p.en;
+    const pageMenu = byId("pageMenu"), pageSwitch = byId("pageSwitch");
+    function setMenuOpen(open,focusItem){
+      pageMenu.hidden=!open; pageSwitch.setAttribute("aria-expanded",String(open));
+      if(open&&focusItem){const items=[...pageMenu.querySelectorAll("[role=menuitemradio]")];(items.find(i=>i.getAttribute("aria-checked")==="true")||items[0]).focus();}
+    }
+    function renderPageMenu(){
+      const page=pages.find(p=>p.id===activePage);
+      byId("pageSwitchLabel").textContent=pageLabel(page);
+      pageSwitch.setAttribute("aria-label",(locale==="zh-CN"?"切换页面，当前：":"Switch page, current: ")+pageLabel(page));
+      pageMenu.replaceChildren();
+      pages.forEach(p=>{
+        const item=button("page-menu-item",undefined,()=>{setMenuOpen(false);showPage(p.id);pageSwitch.focus();});
+        item.setAttribute("role","menuitemradio");item.setAttribute("aria-checked",String(p.id===activePage));item.tabIndex=-1;
+        item.append(el("strong","",pageLabel(p)),el("small","",locale==="zh-CN"?p.subZh:p.subEn));
+        pageMenu.append(item);
+      });
+    }
+    function showPage(id){
+      activePage=id;
+      try{localStorage.setItem("learning-platform-page",id);}catch(e){}
+      if(location.hash!=="#"+id) history.replaceState(null,"","#"+id);
+      renderPage();
+      window.scrollTo(0,0);
+    }
+    function renderPage(){
+      const page=pages.find(p=>p.id===activePage);
+      pageIds.forEach(id=>{byId("page-"+id).hidden=id!==activePage;});
+      document.querySelector(".subtitle").textContent=locale==="zh-CN"?page.subZh:page.subEn;
+      renderPageMenu();
+      if(activePage==="learn")renderLearn();
+      if(activePage==="components")renderComponents();
+    }
+    pageSwitch.addEventListener("click",()=>setMenuOpen(pageMenu.hidden,false));
+    pageSwitch.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setMenuOpen(true,true);}});
+    pageMenu.addEventListener("keydown",e=>{
+      const items=[...pageMenu.querySelectorAll("[role=menuitemradio]")],i=items.indexOf(document.activeElement);
+      if(e.key==="ArrowDown"){e.preventDefault();items[(i+1)%items.length].focus();}
+      else if(e.key==="ArrowUp"){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+      else if(e.key==="Home"){e.preventDefault();items[0].focus();}
+      else if(e.key==="End"){e.preventDefault();items.at(-1).focus();}
+      else if(e.key==="Escape"){setMenuOpen(false);pageSwitch.focus();}
+      else if(e.key==="Tab"){setMenuOpen(false);}
+    });
+    document.addEventListener("click",e=>{if(!pageMenu.hidden&&!e.target.closest(".page-switcher"))setMenuOpen(false);});
+    window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(pageIds.includes(id)&&id!==activePage)showPage(id);});
+
+    // ---- How to Learn page ----
+    function learnSection(title){const s=el("section","learn-section");s.append(el("h2","learn-heading",title));return s;}
+    function renderLearn(){
+      const t=locale==="zh-CN"?learnContent.zh:learnContent.en,root=byId("page-learn");
+      root.replaceChildren();
+      root.append(el("p","learn-intro",t.intro));
+
+      const why=learnSection(t.whyTitle),whyGrid=el("div","learn-grid three");
+      t.why.forEach(([h,p])=>{const c=el("div","learn-card");c.append(el("h3","",h),el("p","",p));whyGrid.append(c);});
+      const qs=el("ol","learn-questions");t.questions.forEach(q=>qs.append(el("li","",q)));
+      why.append(whyGrid,el("p","learn-lead",t.questionsLead),qs);
+
+      const path=learnSection(t.pathTitle),steps=el("ol","learn-path");
+      t.path.forEach(s=>steps.append(el("li","",s)));path.append(steps);
+
+      const life=learnSection(t.lifecycleTitle),stages=el("ol","lifecycle");
+      life.append(el("p","learn-lead",t.lifecycleLead));
+      t.stages.forEach(([name,what,output,knowledge],i)=>{
+        const li=el("li","stage");
+        li.append(el("span","stage-number",String(i+1).padStart(2,"0")),el("h3","",name),el("p","",what),
+          el("div","category-label",t.stageLabels.output),el("p","stage-meta",output),
+          el("div","category-label",t.stageLabels.knowledge),el("p","stage-meta",knowledge));
+        stages.append(li);
+      });
+      life.append(stages,el("p","learn-note",t.crossCutting));
+
+      const layers=learnSection(t.layersTitle),stack=el("div","layer-stack");
+      t.layers.forEach(([h,ex,p])=>{const c=el("div","layer");c.append(el("h3","",h),el("p","layer-examples",ex),el("p","",p));stack.append(c);});
+      layers.append(stack,el("p","learn-note",t.layersNote));
+
+      const ask=learnSection(t.askTitle),list=el("ol","ask-list");
+      t.ask.forEach(q=>list.append(el("li","",q)));ask.append(list,el("p","learn-note",t.askNote));
+
+      const start=learnSection(t.startTitle),actions=el("div","start-actions");
+      [["language",t.startLanguage],["components",t.startComponents]].forEach(([id,text])=>{
+        const p=pages.find(x=>x.id===id),b=button("start-btn",undefined,()=>showPage(id));
+        b.append(el("strong","",pageLabel(p)),el("small","",text));actions.append(b);
+      });
+      start.append(el("p","learn-lead",t.startLead),actions);
+
+      root.append(why,path,life,layers,ask,start);
+    }
+
+    // ---- Language Differences page ----
+    function renderComponents(){
+      const zh=locale==="zh-CN",root=byId("page-components"),lang=activeComponentLanguage,profile=componentProfiles[lang];
+      root.replaceChildren();
+      const picker=el("div","component-picker"),label=el("label","",zh?"选择编程语言":"Choose a language"),select=el("select");
+      label.htmlFor="componentLanguage";select.id="componentLanguage";
+      select.append(new Option(zh?"总览（所有语言共有的组成）":"Overview (common to every language)",""));
+      Object.keys(componentProfiles).forEach(name=>select.append(new Option(name,name)));
+      select.value=lang;
+      select.addEventListener("change",()=>{activeComponentLanguage=select.value;renderComponents();byId("componentLanguage").focus();});
+      picker.append(label,select);
+
+      const card=el("section","component-card"),head=el("div","component-head");
+      head.append(el("h2","",lang||(zh?"编程语言":"Programming Language")),el("p","",lang?(zh?"这门语言在九个组成部分中的具体做法":"How this language handles each of the nine components"):(zh?"编程语言本身":"The language itself")));
+      const list=el("ol","component-list");list.setAttribute("aria-live","polite");
+      languageComponents.forEach((c,i)=>{
+        const item=el("li","component-item"),body=el("div","component-body");
+        body.append(el("h3","",zh?`${c.name} · ${c.zhName}`:c.name),el("p","component-desc",zh?c.zh:c.en));
+        if(profile){const [en,zhText,example]=profile.c[c.id];body.append(el("p","component-specific",zh?zhText:en),el("code","component-example",example));}
+        else body.append(el("p","component-specific",c.overview));
+        item.append(el("span","component-number",String(i+1).padStart(2,"0")),body);list.append(item);
+      });
+      card.append(head,list);
+
+      const eco=el("section","ecosystem"),table=el("table","eco-table"),thead=el("thead"),tr0=el("tr"),tbody=el("tbody");
+      eco.append(el("h2","learn-heading",zh?"配套生态（不属于语言本身）":"Supporting ecosystem (not the language itself)"),
+        el("p","learn-lead",zh?"学习一门编程语言，其实包括两部分：语言本身，以及让它能够运行和开发的配套技术。":"Learning a programming language really means learning two things: the language itself, and the tools that let you build and run it."));
+      [zh?"配套技术":"Part",zh?"用途":"Purpose"].concat(profile?[lang]:[]).forEach(h=>{const th=el("th","",h);th.scope="col";tr0.append(th);});
+      thead.append(tr0);
+      ecosystemParts.forEach(p=>{
+        const row=el("tr"),th=el("th","",p.name);th.scope="row";
+        row.append(th,el("td","",zh?p.zh:p.en));if(profile)row.append(el("td","eco-value",profile.eco[p.id]));tbody.append(row);
+      });
+      table.append(thead,tbody);
+      const wrap=el("div","table-wrap");wrap.append(table);eco.append(wrap);
+      root.append(picker,card,eco,el("p","dialog-note",zh?"每项内容只是简要概括，重点在于看出语言之间的差异，而不是完整的语言规范。":"Each entry is a short summary meant to show how languages differ, not a complete language specification."));
+    }
     function renderLocale(){
       document.documentElement.lang=locale;
       document.title=tr("Language Learning Map");
-      document.querySelector(".title").textContent=tr("Language");
-      document.querySelector(".subtitle").textContent=tr("Explore programming languages by area, compare their differences, and discover the technologies connected to each language.");
       document.querySelector(".section-title").textContent=tr("Areas");
       byId("comparisonHint").textContent=tr("Each summary highlights a difference within the selected area. Select a language to explore it.");
       filterRow.setAttribute("aria-label",tr("Filter languages"));
       document.querySelector(".locale-control").setAttribute("aria-label",locale==="zh-CN"?"显示语言":"Display language");
       byId("localeEn").setAttribute("aria-pressed",String(locale==="en"));
       byId("localeZh").setAttribute("aria-pressed",String(locale==="zh-CN"));
-      renderFilters();renderLegend();renderLanguages();
+      renderFilters();renderLegend();renderLanguages();renderPage();
     }
     function setLocale(value){locale=value;try{localStorage.setItem("language-map-locale",value);}catch(e){} renderLocale();}
     byId("localeEn").addEventListener("click",()=>setLocale("en"));
