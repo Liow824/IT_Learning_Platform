@@ -254,6 +254,15 @@
     .locale-control button {border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem;white-space:nowrap;}
     .locale-control button[aria-pressed="true"] {background:#20324d;border-color:#5372a0;color:var(--text);}
     @media(max-width:540px){.header{padding-right:0;padding-top:50px}.locale-control{top:0;}}
+    .legend-btn {border:1px solid transparent;background:transparent;font:inherit;font-size:.88rem;color:#b6c3d6;padding:5px 9px;margin:-5px -9px;border-radius:999px;cursor:pointer;}
+    .legend-btn:hover {border-color:var(--tag-accent);color:#f1f5f9;}
+    button.area-tag {font-family:inherit;cursor:pointer;}
+    button.area-tag:hover {box-shadow:0 0 0 1px var(--tag-accent);}
+    .category-meaning {max-width:820px;line-height:1.7;color:#ced8e8;margin:0 0 18px;font-size:.95rem;}
+    .category-section {border-top:3px solid var(--area-accent);}
+    .category-label {font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:14px 0 7px;}
+    .example-list {display:flex;flex-wrap:wrap;gap:6px;}
+    .example-chip {border:1px solid #34445f;background:#17263c;border-radius:7px;padding:4px 8px;font-size:.78rem;color:#e5eefb;}
   </style>
 </head>
 <body>
@@ -1540,7 +1549,129 @@
     const zhAreas = {"All": "全部", "General Purpose": "通用编程", "Web": "Web 开发", "Mobile": "移动开发", "Systems": "系统编程", "Functional Programming": "函数式编程", "Scripting": "脚本与自动化", "Scientific / Data": "科学计算 / 数据", "Enterprise / Legacy": "企业 / 传统系统"};
     const zhDescriptions = {"All": "探索世界上的编程语言。本学习目录目前收录 32 种代表性语言，并非历史上所有语言。每种语言可以属于多个领域。", "General Purpose": "为解决多种不同问题而设计的语言，不局限于单一任务或平台。", "Web": "用于构建网站、网页界面、API 和 Web 服务器的语言。有些运行在浏览器中，有些运行在服务器端。", "Mobile": "常用于开发手机和平板应用的语言，可通过平台原生方式或跨平台框架开发。", "Systems": "常用于操作系统、底层软件、基础设施及性能敏感服务的语言，强调资源控制与效率。", "Functional Programming": "强调函数、不可变数据和表达式的语言。有些要求纯函数，有些结合函数式和面向对象。这是编程范式，而非行业。", "Scripting": "常用于自动化、命令执行、文本处理以及连接现有工具的语言，通常可快速执行或只需少量配置。", "Scientific / Data": "用于统计、数值计算、仿真、数据分析和机器学习的语言。", "Enterprise / Legacy": "与成熟业务系统或长期运行的专用系统相关的语言，包括企业应用和安全关键软件。传统系统并不意味着过时。"};
     const zhTypes = {"Application model": "应用模型", "Application platform": "应用平台", "Application toolkit": "应用工具包", "Application type": "应用类型", "Async runtime library": "异步运行库", "Automation library": "自动化库", "Backend framework": "后端框架", "Build / package tool": "构建 / 包管理工具", "Build tool": "构建工具", "CMS": "内容管理系统", "Compiler": "编译器", "Computer vision library": "计算机视觉库", "Concurrency profile": "并发规范", "Configuration tooling": "配置工具", "Data library": "数据处理库", "Data processing engine": "数据处理引擎", "Database engine": "数据库引擎", "Database interface": "数据库接口", "Dependency tool": "依赖管理工具", "Development platform": "开发平台", "Extension mechanism": "扩展机制", "Framework": "框架", "Game engine": "游戏引擎", "Game framework": "游戏框架", "HTTP client library": "HTTP 客户端库", "HTTP server": "HTTP 服务器", "IDE / toolkit": "IDE / 工具包", "Infrastructure software": "基础设施软件", "Language implementation": "语言实现", "Language subset / tooling": "语言子集 / 工具", "Library": "库", "ML library": "机器学习库", "Modeling platform": "建模平台", "Numerical library": "数值计算库", "Numerical library interface": "数值库接口", "ORM": "对象关系映射（ORM）", "Operating system kernel": "操作系统内核", "Optimization library": "优化计算库", "Package ecosystem": "软件包生态", "Package manager": "包管理器", "Platform / libraries": "平台 / 库", "Runtime": "运行时", "SDK": "软件开发工具包（SDK）", "Shell tooling": "Shell 工具", "State management library": "状态管理库", "Testing framework": "测试框架", "Tooling": "工具", "Transaction platform": "事务平台", "UI framework": "UI 框架", "UI framework / SDK": "UI 框架 / SDK", "UI library": "UI 库", "UI tool": "UI 工具", "UI toolkit": "UI 工具包", "Virtual machine": "虚拟机", "Visualization library": "可视化库", "Web framework": "Web 框架", "Web platform": "Web 平台"};
-    const zhUI = {"Language": "编程语言", "Areas": "领域", "Explore programming languages by area, compare their differences, and discover the technologies connected to each language.": "按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。", "Each summary highlights a difference within the selected area. Select a language to explore it.": "每段摘要突出该语言在当前领域的差异。点击语言查看详情。", "Programming language": "编程语言", "Description": "描述", "Strengths": "优势", "Weaknesses": "劣势", "Related technologies": "相关技术", "Related technologies include tools, runtimes, frameworks, libraries and software built with or supporting this language. These are representative examples, not a complete ecosystem.": "相关技术包括使用或支持该语言的工具、运行时、框架、库及软件。此处为代表性示例，并非完整生态。", "Close dialog": "关闭弹窗", "Filter languages": "筛选编程语言", "Language Learning Map": "编程语言学习地图"};
+    const zhUI = {"Language": "编程语言", "Areas": "领域", "Explore programming languages by area, compare their differences, and discover the technologies connected to each language.": "按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。", "Each summary highlights a difference within the selected area. Select a language to explore it.": "每段摘要突出该语言在当前领域的差异。点击语言查看详情。", "Programming language": "编程语言", "Description": "描述", "Strengths": "优势", "Weaknesses": "劣势", "Related technologies": "相关技术", "Related technologies include tools, runtimes, frameworks, libraries and software built with or supporting this language. These are representative examples, not a complete ecosystem.": "相关技术包括使用或支持该语言的工具、运行时、框架、库及软件。此处为代表性示例，并非完整生态。", "Close dialog": "关闭弹窗", "Filter languages": "筛选编程语言", "Language Learning Map": "编程语言学习地图", "Area": "领域", "Included areas": "包含的方向", "Examples": "示例", "How it is implemented": "实现方式", "Select an area to learn what it includes.": "点击领域标签，了解它包含哪些方向。"};
+    const categoryGuides = {
+      "General Purpose": {
+        en: {meaning: "A general-purpose language is not tied to one industry or platform. The same language, combined with different frameworks and libraries, can build desktop apps, servers, tools and games.", areas: [
+          {name: "Desktop applications", summary: "Programs installed and run on Windows, macOS or Linux.", how: "The language is combined with a UI toolkit. Code reacts to events such as clicks, the toolkit draws windows through the operating system's graphics APIs, and the result is packaged as an installable executable."},
+          {name: "Backend services", summary: "Server programs that hold business logic and data.", how: "A long-running process listens on a network port, routes each request to a handler function, reads or writes a database and returns a response, usually JSON."},
+          {name: "Command-line tools", summary: "Programs used from a terminal by developers and administrators.", how: "The program reads arguments and input, does its work, prints output and returns an exit code. Compiled languages ship a single binary; interpreted ones run through an installed interpreter."},
+          {name: "Games", summary: "Interactive real-time software.", how: "A game engine runs a loop many times per second: read input, update the game state, then render a frame. Developers write gameplay code in the engine's language."}
+        ]},
+        zh: {meaning: "通用编程语言不局限于某个行业或平台。同一种语言配合不同的框架和库，可以开发桌面应用、服务器、命令行工具和游戏。", areas: [
+          {name: "桌面应用", summary: "在 Windows、macOS 或 Linux 上安装运行的程序。", how: "语言与 UI 工具包配合使用。代码响应点击等事件，工具包通过操作系统的图形 API 绘制窗口，最后打包成可安装的可执行文件。"},
+          {name: "后端服务", summary: "承载业务逻辑和数据的服务器程序。", how: "一个长期运行的进程监听网络端口，把每个请求路由到对应的处理函数，读写数据库，然后返回响应（通常是 JSON）。"},
+          {name: "命令行工具", summary: "开发者和管理员在终端中使用的程序。", how: "程序读取参数和输入，执行任务，输出结果并返回退出码。编译型语言可发布单个二进制文件；解释型语言需通过已安装的解释器运行。"},
+          {name: "游戏", summary: "实时交互的软件。", how: "游戏引擎每秒执行多次循环：读取输入、更新游戏状态、渲染一帧画面。开发者使用引擎支持的语言编写玩法逻辑。"}
+        ]},
+        examples: [["WPF", "JavaFX", "Qt", "Electron"], ["Spring Boot", "ASP.NET Core", "Django", "Express"], ["Cobra (Go)", "clap (Rust)", "argparse (Python)", "System.CommandLine (.NET)"], ["Unity", "Unreal Engine", "Godot"]]
+      },
+      "Web": {
+        en: {meaning: "Web development covers everything that is delivered through a browser or over HTTP: the interface users see, the servers behind it and the APIs that connect them.", areas: [
+          {name: "Frontend", summary: "The part of a website that runs in the user's browser.", how: "The browser downloads HTML, CSS and JavaScript. JavaScript updates the page (the DOM) when users interact. UI libraries keep the page in sync with application state. TypeScript and Dart are compiled to JavaScript first."},
+          {name: "Backend", summary: "The server side that handles requests, data and security.", how: "A web server receives an HTTP request, passes it through middleware such as authentication and logging, calls a controller, accesses the database, often through an ORM, and returns HTML or JSON."},
+          {name: "APIs", summary: "Contracts that let browsers, mobile apps and other services exchange data.", how: "The server exposes endpoints or a schema. Clients send requests over HTTP and receive structured data, typically JSON for REST and GraphQL, or Protocol Buffers for gRPC."},
+          {name: "Full-stack frameworks", summary: "Frameworks that handle both the server and the page.", how: "One framework provides routing, data loading and rendering. Pages can be rendered on the server per request (SSR) or at build time (SSG), then made interactive in the browser."}
+        ]},
+        zh: {meaning: "Web 开发涵盖通过浏览器或 HTTP 提供的一切内容：用户看到的界面、背后的服务器，以及连接两者的 API。", areas: [
+          {name: "前端", summary: "网站中运行在用户浏览器里的部分。", how: "浏览器下载 HTML、CSS 和 JavaScript。用户交互时，JavaScript 更新页面（DOM）。UI 库让页面与应用状态保持同步。TypeScript 和 Dart 需要先编译成 JavaScript。"},
+          {name: "后端", summary: "处理请求、数据和安全的服务器端。", how: "Web 服务器接收 HTTP 请求，经过身份验证、日志等中间件，调用控制器，访问数据库（常通过 ORM），再返回 HTML 或 JSON。"},
+          {name: "API", summary: "让浏览器、移动应用和其他服务交换数据的约定。", how: "服务器提供端点或数据模式（schema）。客户端通过 HTTP 发送请求并获得结构化数据：REST 和 GraphQL 通常使用 JSON，gRPC 使用 Protocol Buffers。"},
+          {name: "全栈框架", summary: "同时处理服务器和页面的框架。", how: "一个框架提供路由、数据加载和渲染。页面可在每次请求时由服务器渲染（SSR），或在构建时生成（SSG），再在浏览器中变为可交互。"}
+        ]},
+        examples: [["React", "Angular", "Vue", "TypeScript"], ["Node.js", "ASP.NET Core", "Django", "Laravel"], ["REST", "GraphQL", "gRPC", "OpenAPI"], ["Next.js", "Ruby on Rails", "Phoenix"]]
+      },
+      "Mobile": {
+        en: {meaning: "Mobile development builds apps for phones and tablets. Apps can be written natively for one platform or shared across iOS and Android with a cross-platform framework.", areas: [
+          {name: "Native iOS", summary: "Apps built specifically for iPhone and iPad.", how: "Swift code is compiled to machine code in Xcode against Apple's SDKs, signed with an Apple certificate and distributed through the App Store."},
+          {name: "Native Android", summary: "Apps built specifically for Android devices.", how: "Kotlin or Java is compiled to bytecode, converted to DEX format and run by the Android Runtime (ART). The app is packaged as an APK or AAB and published on Google Play."},
+          {name: "Cross-platform", summary: "One codebase that produces both iOS and Android apps.", how: "Flutter draws its own widgets with its rendering engine. React Native maps JavaScript components to native views. .NET MAUI wraps each platform's native controls. Kotlin Multiplatform shares business logic while UI can stay native."},
+          {name: "Mobile backend services", summary: "Cloud services that apps depend on.", how: "The app calls HTTPS APIs for data and sign-in. Push notifications are delivered through Apple's APNs or Google's FCM, often via a service such as Firebase."}
+        ]},
+        zh: {meaning: "移动开发是为手机和平板构建应用。应用可以针对单一平台原生开发，也可以用跨平台框架在 iOS 和 Android 之间共享代码。", areas: [
+          {name: "iOS 原生", summary: "专为 iPhone 和 iPad 构建的应用。", how: "Swift 代码在 Xcode 中基于苹果 SDK 编译成机器码，使用苹果证书签名，并通过 App Store 发布。"},
+          {name: "Android 原生", summary: "专为 Android 设备构建的应用。", how: "Kotlin 或 Java 编译为字节码，再转换为 DEX 格式，由 Android 运行时（ART）执行。应用打包为 APK 或 AAB 并发布到 Google Play。"},
+          {name: "跨平台", summary: "一套代码同时生成 iOS 和 Android 应用。", how: "Flutter 使用自己的渲染引擎绘制组件；React Native 把 JavaScript 组件映射为原生视图；.NET MAUI 封装各平台的原生控件；Kotlin Multiplatform 共享业务逻辑，界面可保持原生。"},
+          {name: "移动后端服务", summary: "应用所依赖的云端服务。", how: "应用通过 HTTPS API 获取数据和登录。推送通知经由苹果 APNs 或谷歌 FCM 送达，通常借助 Firebase 等服务。"}
+        ]},
+        examples: [["Swift", "SwiftUI", "UIKit", "Xcode"], ["Kotlin", "Jetpack Compose", "Android SDK", "Android Studio"], ["Flutter", "React Native", ".NET MAUI", "Kotlin Multiplatform"], ["Firebase", "APNs", "FCM", "REST APIs"]]
+      },
+      "Systems": {
+        en: {meaning: "Systems programming builds the software other software runs on. It needs direct control over memory, CPU and hardware, so it favours compiled languages with little runtime overhead.", areas: [
+          {name: "Operating systems", summary: "Kernels that manage CPU, memory and devices.", how: "The kernel runs in privileged mode, schedules processes, manages memory and talks to hardware through drivers. Applications request its services through system calls."},
+          {name: "Embedded and firmware", summary: "Code running on microcontrollers and devices.", how: "Code is cross-compiled for the target chip and flashed onto it. It reads and writes hardware registers directly, with no operating system or only a small real-time OS."},
+          {name: "Infrastructure software", summary: "Servers, databases and container tools.", how: "Long-running, high-throughput programs that manage memory carefully and handle many connections at once using threads, event loops or goroutines."},
+          {name: "Compilers and runtimes", summary: "Tools that turn code into something a machine can run.", how: "A compiler parses source code into a syntax tree, optimises an intermediate representation and emits machine code or bytecode. A runtime then manages memory and may compile hot code just in time (JIT)."}
+        ]},
+        zh: {meaning: "系统编程构建其他软件赖以运行的底层软件。它需要直接控制内存、CPU 和硬件，因此倾向使用运行时开销小的编译型语言。", areas: [
+          {name: "操作系统", summary: "管理 CPU、内存和设备的内核。", how: "内核在特权模式下运行，负责调度进程、管理内存，并通过驱动程序与硬件交互。应用程序通过系统调用请求内核服务。"},
+          {name: "嵌入式与固件", summary: "运行在微控制器和设备上的代码。", how: "代码针对目标芯片交叉编译后烧录进去。它直接读写硬件寄存器，没有操作系统或只有小型实时操作系统。"},
+          {name: "基础设施软件", summary: "服务器、数据库和容器工具。", how: "长期运行、高吞吐的程序，谨慎管理内存，并通过线程、事件循环或 goroutine 同时处理大量连接。"},
+          {name: "编译器与运行时", summary: "把代码转换成机器可执行形式的工具。", how: "编译器把源代码解析为语法树，优化中间表示，再生成机器码或字节码。运行时负责管理内存，并可能对热点代码进行即时编译（JIT）。"}
+        ]},
+        examples: [["Linux kernel", "Windows NT kernel", "FreeBSD", "XNU"], ["Arduino", "FreeRTOS", "Embedded Rust", "Zephyr"], ["Docker Engine", "Kubernetes", "Nginx", "PostgreSQL"], ["LLVM", "GCC", "JVM", "V8"]]
+      },
+      "Functional Programming": {
+        en: {meaning: "Functional programming is a way of writing code, not an industry. Programs are built from functions that take inputs and return outputs, avoiding shared mutable state. Its ideas now appear in most mainstream languages.", areas: [
+          {name: "Pure functions and immutability", summary: "Same input, same output, no hidden changes.", how: "Functions return new values instead of modifying existing ones. Persistent data structures share unchanged parts to stay efficient. This makes code easier to test and safe to run in parallel."},
+          {name: "Higher-order functions", summary: "Functions that take or return other functions.", how: "Data is processed by chaining operations such as map, filter and reduce. Mainstream languages provide this through features like LINQ in C# and Streams in Java."},
+          {name: "Types and pattern matching", summary: "Modelling every possible state in the type system.", how: "Algebraic data types describe each case a value can be, and pattern matching handles each case. The compiler warns when a case is missing."},
+          {name: "Concurrency and fault tolerance", summary: "Running many tasks safely at once.", how: "Lightweight processes share no memory and communicate only by sending messages. Supervisors watch processes and restart them when they crash."}
+        ]},
+        zh: {meaning: "函数式编程是一种编写代码的方式，而不是一个行业。程序由接收输入、返回输出的函数构成，避免共享的可变状态。它的思想如今已出现在大多数主流语言中。", areas: [
+          {name: "纯函数与不可变性", summary: "相同输入得到相同输出，没有隐藏的修改。", how: "函数返回新值，而不是修改已有的值。持久化数据结构共享未改变的部分以保持效率。这让代码更易测试，也能安全地并行运行。"},
+          {name: "高阶函数", summary: "接收或返回其他函数的函数。", how: "通过串联 map、filter、reduce 等操作来处理数据。主流语言也提供类似能力，例如 C# 的 LINQ 和 Java 的 Streams。"},
+          {name: "类型与模式匹配", summary: "用类型系统描述所有可能的状态。", how: "代数数据类型描述一个值可能的每种情况，模式匹配逐一处理这些情况。若遗漏某种情况，编译器会发出警告。"},
+          {name: "并发与容错", summary: "安全地同时运行大量任务。", how: "轻量进程之间不共享内存，只通过发送消息通信。监督者（supervisor）监控这些进程，并在崩溃时重启它们。"}
+        ]},
+        examples: [["Haskell", "Clojure", "Elm", "Immutable.js"], ["LINQ", "Java Streams", "Array.map", "Redux"], ["Haskell", "F#", "Scala", "Rust enums"], ["Erlang/OTP", "Elixir", "Akka"]]
+      },
+      "Scripting": {
+        en: {meaning: "Scripting languages are used to automate tasks and connect existing programs. Scripts usually run directly through an interpreter without a separate build step, so they are quick to write and change.", areas: [
+          {name: "Shell automation", summary: "Automating commands on a computer or server.", how: "An interpreter runs commands line by line. Pipes pass one program's output into the next. Schedulers such as cron or Windows Task Scheduler run scripts at set times."},
+          {name: "Build and DevOps scripts", summary: "Automating install, test, build and deploy steps.", how: "Scripts or configuration files list each step. A CI runner executes them on every commit, and deployment tools apply the same steps to servers."},
+          {name: "Embedded scripting", summary: "Scripts that customise a larger host application.", how: "The host program embeds an interpreter and exposes some of its functions to scripts. Behaviour can then be changed without recompiling the host, as with Lua in games or Nginx."},
+          {name: "Text and data processing", summary: "Reading, transforming and reporting on files.", how: "Scripts read files line by line, match patterns with regular expressions, transform the data and write the result to a file or the terminal."}
+        ]},
+        zh: {meaning: "脚本语言用于自动化任务并连接现有程序。脚本通常由解释器直接运行，没有单独的构建步骤，因此编写和修改都很快。", areas: [
+          {name: "Shell 自动化", summary: "在电脑或服务器上自动执行命令。", how: "解释器逐行执行命令，管道把一个程序的输出传给下一个程序。cron 或 Windows 任务计划程序等调度工具可以定时运行脚本。"},
+          {name: "构建与 DevOps 脚本", summary: "自动化安装、测试、构建和部署步骤。", how: "脚本或配置文件列出每个步骤。CI 运行器在每次提交时执行它们，部署工具把相同步骤应用到服务器上。"},
+          {name: "嵌入式脚本", summary: "用于定制大型宿主应用的脚本。", how: "宿主程序内嵌一个解释器，并向脚本开放部分功能。这样无需重新编译宿主程序就能改变其行为，例如游戏或 Nginx 中的 Lua。"},
+          {name: "文本与数据处理", summary: "读取、转换文件并生成报告。", how: "脚本逐行读取文件，用正则表达式匹配模式，转换数据，再把结果写入文件或输出到终端。"}
+        ]},
+        examples: [["Bash", "PowerShell", "cron"], ["npm scripts", "Makefile", "GitHub Actions", "Ansible"], ["Lua", "OpenResty", "Roblox (Luau)", "Neovim"], ["Python", "Perl", "awk", "jq"]]
+      },
+      "Scientific / Data": {
+        en: {meaning: "Scientific and data languages are used to analyse data, run calculations and train models. Most performance comes from optimised native libraries that a high-level language calls.", areas: [
+          {name: "Data analysis and visualisation", summary: "Cleaning, summarising and charting data.", how: "Data is loaded into a table-like data frame, then filtered, grouped and aggregated. Charts are built by mapping columns to visual properties, often inside an interactive notebook."},
+          {name: "Machine learning and AI", summary: "Training models that learn patterns from data.", how: "A Python API builds models on top of optimised C++ and CUDA code. Data is held in tensors, often on a GPU, and the model's weights are adjusted step by step using gradient descent."},
+          {name: "Numerical computing and simulation", summary: "Solving mathematical and physical problems.", how: "Operations run on whole arrays in compiled code instead of slow loops. Large simulations are split across many machines in a cluster that coordinate through MPI."},
+          {name: "Big data processing", summary: "Processing data too large for one computer.", how: "Data is split into partitions across a cluster. The engine plans the work and runs each step on many machines in parallel, then combines the results."}
+        ]},
+        zh: {meaning: "科学计算与数据类语言用于分析数据、执行计算和训练模型。大部分性能来自高级语言所调用的、经过优化的原生库。", areas: [
+          {name: "数据分析与可视化", summary: "清洗、汇总数据并绘制图表。", how: "数据被加载到表格式的数据框（data frame）中，再进行筛选、分组和聚合。图表通过把列映射到视觉属性来构建，通常在交互式笔记本中完成。"},
+          {name: "机器学习与 AI", summary: "训练能从数据中学习规律的模型。", how: "Python API 在经过优化的 C++ 和 CUDA 代码之上构建模型。数据以张量形式存放（通常在 GPU 上），并通过梯度下降逐步调整模型权重。"},
+          {name: "数值计算与仿真", summary: "求解数学和物理问题。", how: "在编译代码中对整个数组执行运算，而不是使用缓慢的循环。大型仿真会被拆分到集群中的多台机器上，通过 MPI 协同工作。"},
+          {name: "大数据处理", summary: "处理单台计算机无法容纳的数据。", how: "数据被拆分成分区分布在集群中。引擎规划任务，在多台机器上并行执行每个步骤，再合并结果。"}
+        ]},
+        examples: [["pandas", "dplyr", "Jupyter", "ggplot2"], ["PyTorch", "TensorFlow", "scikit-learn"], ["NumPy", "MATLAB", "LAPACK", "MPI"], ["Apache Spark", "Hadoop", "Dask"]]
+      },
+      "Enterprise / Legacy": {
+        en: {meaning: "Enterprise and legacy systems run core business and safety-critical operations, often for decades. Legacy does not mean obsolete: many of these systems still process payments, insurance and flight control today.", areas: [
+          {name: "Mainframe transaction processing", summary: "High-volume, reliable business records.", how: "Batch jobs process large record files on a schedule, while transaction monitors such as CICS handle online requests. Decimal arithmetic keeps money calculations exact."},
+          {name: "ERP platforms", summary: "Integrated software for finance, supply chain and HR.", how: "A vendor platform supplies standard business modules. Companies customise them with the platform's own language, such as ABAP inside SAP, instead of building from scratch."},
+          {name: "Enterprise application backends", summary: "Large internal systems for banks, insurers and governments.", how: "Applications are split into layers, use database transactions to keep data consistent and integrate with other systems through message queues and APIs."},
+          {name: "Safety-critical systems", summary: "Software where failure can cause harm.", how: "Strong typing, strict coding rules and sometimes formal proofs reduce defects. Code must pass certification against standards such as DO-178C in aviation."}
+        ]},
+        zh: {meaning: "企业与传统系统承担核心业务和安全关键任务，往往运行数十年。传统并不意味着过时：许多此类系统至今仍在处理支付、保险和飞行控制。", areas: [
+          {name: "大型机事务处理", summary: "大批量、高可靠的业务记录处理。", how: "批处理作业按计划处理大型记录文件，CICS 等事务监控器处理在线请求。十进制运算保证金额计算精确。"},
+          {name: "ERP 平台", summary: "整合财务、供应链和人力资源的软件。", how: "厂商平台提供标准业务模块。企业使用平台自己的语言（例如 SAP 中的 ABAP）进行定制，而不是从零开发。"},
+          {name: "企业应用后端", summary: "银行、保险公司和政府的大型内部系统。", how: "应用分为多个层次，使用数据库事务保持数据一致，并通过消息队列和 API 与其他系统集成。"},
+          {name: "安全关键系统", summary: "一旦出错可能造成伤害的软件。", how: "通过强类型、严格的编码规范，有时还借助形式化证明来减少缺陷。代码必须通过相关标准认证，例如航空领域的 DO-178C。"}
+        ]},
+        examples: [["COBOL", "IBM z/OS", "IBM CICS", "JCL"], ["SAP S/4HANA", "ABAP", "Oracle E-Business Suite", "Microsoft Dynamics 365"], ["Jakarta EE", "Spring", ".NET", "IBM MQ"], ["Ada", "SPARK", "DO-178C"]]
+      }
+    };
     let locale = "en";
     try { if(localStorage.getItem("language-map-locale")==="zh-CN") locale="zh-CN"; } catch(e) {}
     const tr = (text, map=zhUI) => locale==="zh-CN" ? (map[text] ?? text) : text;
@@ -1573,14 +1704,16 @@
     function renderLegend() {
       legend.replaceChildren();
       Object.entries(areaColors).forEach(([area,color])=>{
-        const item=el("div","legend-item"),dot=el("span","legend-dot");dot.style.background=color.dot;
+        const item=button("legend-item legend-btn",undefined,()=>{lastLanguageButton=item;showCategory(area);}),dot=el("span","legend-dot");dot.style.background=color.dot;
+        item.style.setProperty("--tag-accent",color.dot);item.setAttribute("aria-haspopup","dialog");item.title=tr("Select an area to learn what it includes.");
         item.append(dot,el("span","",tr(area,zhAreas)));legend.append(item);
       });
     }
-    function areaTags(lang,highlight=false){
+    function areaTags(lang,highlight=false,onSelect){
       const tags=el("span","language-tags");
       Object.keys(lang.comparisons).forEach(area=>{
-        const tag=el("span","area-tag"+(highlight&&area===activeFilter?" selected":""),tr(area,zhAreas));
+        const cls="area-tag"+(highlight&&area===activeFilter?" selected":""),label=tr(area,zhAreas);
+        const tag=onSelect?button(cls,label,()=>onSelect(area)):el("span",cls,label);
         tag.style.setProperty("--tag-accent",areaColors[area].dot);tags.append(tag);
       });
       return tags;
@@ -1612,7 +1745,7 @@
     function bulletList(items){const ul=el("ul");items.forEach(x=>ul.append(el("li","",x)));return ul;}
     function showLanguage(lang,focusTech){
       dialogContent.replaceChildren(header(lang.name,Object.keys(lang.comparisons).map(a=>tr(a,zhAreas)).join(" · "),tr("Programming language")));
-      dialogContent.querySelector(".dialog-subtitle").replaceChildren(areaTags(lang,true));
+      dialogContent.querySelector(".dialog-subtitle").replaceChildren(areaTags(lang,true,area=>showCategory(area,lang)));
       const grid=el("div","detail-grid");
       const desc=section("01","Description"), strengths=section("02","Strengths"), weak=section("03","Weaknesses"), tech=section("04","Related technologies");
       desc.append(el("p","",content(lang).description)); strengths.append(bulletList(content(lang).strengths)); weak.append(bulletList(content(lang).weaknesses));
@@ -1626,6 +1759,24 @@
     function showTechnology(lang,t){
       dialogContent.replaceChildren(button("back-btn",(locale==="zh-CN"?"← 返回 ":"← Back to ")+lang.name,()=>showLanguage(lang,t.name)),header(t.name,(locale==="zh-CN"?"相关语言：":"Related to ")+lang.name,tr(t.type,zhTypes)));
       dialogContent.append(el("p","tech-detail",locale==="zh-CN"?zhData[lang.name].technologies[t.name]:t.description));dialog.scrollTop=0;dialogContent.querySelector(".back-btn").focus();
+    }
+    function showCategory(area,fromLang){
+      const guide=categoryGuides[area],text=locale==="zh-CN"?guide.zh:guide.en;
+      dialogContent.replaceChildren();
+      if(fromLang)dialogContent.append(button("back-btn",(locale==="zh-CN"?"← 返回 ":"← Back to ")+fromLang.name,()=>showLanguage(fromLang)));
+      dialogContent.append(header(tr(area,zhAreas),locale==="zh-CN"?zhDescriptions[area]:areaDescriptions[area],tr("Area")));
+      dialogContent.style.setProperty("--area-accent",areaColors[area].dot);
+      const grid=el("div","detail-grid");
+      text.areas.forEach((sub,i)=>{
+        const s=el("section","detail-section category-section"),chips=el("div","example-list");
+        guide.examples[i].forEach(x=>chips.append(el("span","example-chip",x)));
+        s.append(el("div","section-number",String(i+1).padStart(2,"0")),el("h3","",sub.name),el("p","",sub.summary),el("div","category-label",tr("Examples")),chips,el("div","category-label",tr("How it is implemented")),el("p","",sub.how));
+        grid.append(s);
+      });
+      dialogContent.append(el("p","category-meaning",text.meaning),el("div","category-label",tr("Included areas")),grid);
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
+      dialogContent.querySelector(fromLang?".back-btn":".close-btn").focus();
     }
     dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
     dialog.addEventListener("close",()=>lastLanguageButton?.focus());
