@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Learning Map</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #101827;
+      --panel-2: #0f172a;
+      --text: #e5eefb;
+      --muted: #91a0b8;
+      --border: #22304a;
+      --shadow: 0 16px 40px rgba(0,0,0,.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(16,185,129,.10), transparent 24%),
+        linear-gradient(180deg, #08101d, #0b1220 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin: 32px auto 48px;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: rgba(16,24,39,.8);
+      border: 1px solid rgba(148,163,184,.12);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #a9b7cb;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .filter-row::-webkit-scrollbar { height: 8px; }
+    .filter-row::-webkit-scrollbar-thumb {
+      background: rgba(148,163,184,.25);
+      border-radius: 999px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #0c1527;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: .18s ease;
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-1px);
+      border-color: #3b82f6;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(180deg, #1e3a8a, #172554);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96,165,250,.15) inset;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #b6c3d6;
+      font-size: .88rem;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .language-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .language-btn {
+      position: relative;
+      border: 1px solid rgba(255,255,255,.08);
+      color: white;
+      border-radius: 16px;
+      padding: 16px 14px;
+      min-height: 86px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(0,0,0,.18);
+    }
+
+    .language-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(0,0,0,.24);
+      border-color: rgba(255,255,255,.18);
+    }
+
+    .language-name {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 7px;
+      letter-spacing: -.02em;
+    }
+
+    .language-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .82rem;
+      color: rgba(255,255,255,.92);
+      opacity: .95;
+    }
+
+    .language-type::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: rgba(255,255,255,.9);
+      border-radius: 999px;
+      display: inline-block;
+      opacity: .7;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      border: 1px dashed rgba(148,163,184,.2);
+      border-radius: 16px;
+      color: var(--muted);
+      background: rgba(255,255,255,.02);
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 20px, 1200px); margin-top: 20px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .language-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .area-explanation {margin:20px 0 14px;padding:16px 18px;border:1px solid var(--border);border-left:3px solid var(--area-accent,#60a5fa);border-radius:12px;background:#0c1527;}
+    .area-explanation h2 {font-size:1rem;margin:0 0 6px;}
+    .area-explanation p {margin:0;color:#bac7da;font-size:.92rem;line-height:1.55;}
+    .language-tags {display:flex;flex-wrap:wrap;gap:5px;align-items:center;text-align:left;}
+    .area-tag {display:inline-flex;align-items:center;gap:5px;border:1px solid var(--tag-accent);background:#0b1220e8;color:#f1f5f9;border-radius:999px;padding:4px 8px;font-size:.72rem;line-height:1.25;font-weight:600;}
+    .area-tag::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--tag-accent);flex:none;}
+    .area-tag.selected {background:#f1f5f9;color:#142033;box-shadow:0 0 0 1px var(--tag-accent);}
+    .dialog-header .language-tags {margin-top:7px;}
+    .language-comparison {display:block;font-size:.88rem;line-height:1.5;margin-top:10px;color:#fff;}
+    .language-grid {grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+    .language-grid.comparing {grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
+    .language-btn {min-height:76px;display:flex;flex-direction:column;align-items:flex-start;}
+    .language-btn:focus-visible,button:focus-visible {outline:3px solid #f8fafc;outline-offset:3px;}
+    .comparison-hint {font-size:.84rem;color:var(--muted);margin:0 0 12px;}
+    dialog {width:min(1120px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #34445f;border-radius:20px;color:var(--text);background:#101827;box-shadow:0 24px 90px #0009;}
+    dialog::backdrop {background:#030711bd;backdrop-filter:blur(4px);}
+    .dialog-inner {padding:24px;}
+    .dialog-header {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;}
+    .dialog-header h2 {margin:6px 0;font-size:2rem;letter-spacing:-.025em;}
+    .dialog-kicker {font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;}
+    .dialog-subtitle {font-size:.86rem;color:var(--muted);line-height:1.5;}
+    .close-btn,.back-btn {border:1px solid #34445f;background:#172236;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer;font:inherit;}
+    .close-btn {font-size:1.2rem;line-height:1;}
+    .back-btn {margin-bottom:15px;font-size:.85rem;}
+    .detail-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+    .detail-section {min-width:0;border:1px solid var(--border);border-radius:12px;padding:16px;background:#0c1527;}
+    .detail-section h3 {font-size:1rem;margin:6px 0 13px;line-height:1.4;}
+    .detail-section p,.detail-section li {font-size:.9rem;line-height:1.65;color:#ced8e8;overflow-wrap:anywhere;}
+    .detail-section p {margin:0;}
+    .detail-section ul {padding-left:18px;margin:0;}
+    .detail-section li+li {margin-top:10px;}
+    .section-number {font-size:.75rem;color:var(--muted);font-weight:700;}
+    .tech-stack {display:grid;gap:8px;}
+    .tech-btn {display:block;text-align:left;width:100%;padding:10px;border:1px solid #34445f;background:#17263c;color:var(--text);border-radius:9px;cursor:pointer;font:inherit;overflow-wrap:anywhere;}
+    .tech-btn:hover,.back-btn:hover,.close-btn:hover {border-color:#60a5fa;background:#20324d;}
+    .tech-btn strong {display:block;font-size:.87rem;}
+    .tech-btn small {display:block;color:#a9b7cb;margin-top:4px;font-size:.76rem;}
+    .dialog-note {color:var(--muted);font-size:.8rem;line-height:1.5;margin:16px 0 0;}
+    .tech-detail {max-width:720px;line-height:1.7;color:#ced8e8;}
+    @media(max-width:950px) {.detail-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media(max-width:540px) {.detail-grid {grid-template-columns:1fr;}.language-grid.comparing {grid-template-columns:1fr;}.dialog-inner {padding:16px;}.dialog-header h2 {font-size:1.6rem;}.language-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.language-btn {padding:12px;}.language-type {font-size:.74rem;}}
+      .header {position:relative; padding-right:180px;}
+    .locale-control {position:absolute;top:4px;right:0;display:flex;gap:5px;border:1px solid var(--border);border-radius:12px;padding:4px;background:#101827;}
+    .locale-control button {border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem;white-space:nowrap;}
+    .locale-control button[aria-pressed="true"] {background:#20324d;border-color:#5372a0;color:var(--text);}
+    @media(max-width:540px){.header{padding-right:0;padding-top:50px}.locale-control{top:0;}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="locale-control" role="group" aria-label="Display language"><button id="localeEn" type="button" lang="en" aria-pressed="true">English</button><button id="localeZh" type="button" lang="zh-CN" aria-pressed="false">简体中文</button></div>
+      <h1 class="title">Language</h1>
+      <div class="subtitle">
+        Explore programming languages by area, compare their differences, and discover the technologies connected to each language.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Areas</div>
+      <div id="filterRow" class="filter-row" aria-label="Filter languages"></div>
+      <section class="area-explanation" id="areaExplanation" aria-live="polite"><h2 id="areaTitle"></h2><p id="areaDescription"></p></section>
+
+      <div class="meta-row">
+        <div class="meta-chip" id="resultCount">Loading languages...</div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <p id="comparisonHint" class="comparison-hint" hidden>Each summary highlights a difference within the selected area. Select a language to explore it.</p>
+      <div id="languageGrid" class="language-grid"></div>
+    </div>
+  </div>
+
+  <dialog id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-inner" id="dialogContent"></div></dialog>
+  <script>
+    const areaColors = {
+      "General Purpose": { bg: "linear-gradient(135deg, #2563eb, #1e40af)", dot: "#60a5fa" },
+      "Web": { bg: "linear-gradient(135deg, #0891b2, #155e75)", dot: "#22d3ee" },
+      "Mobile": { bg: "linear-gradient(135deg, #7c3aed, #5b21b6)", dot: "#c084fc" },
+      "Systems": { bg: "linear-gradient(135deg, #dc2626, #991b1b)", dot: "#f87171" },
+      "Functional Programming": { bg: "linear-gradient(135deg, #16a34a, #166534)", dot: "#4ade80" },
+      "Scripting": { bg: "linear-gradient(135deg, #ea580c, #9a3412)", dot: "#fb923c" },
+      "Scientific / Data": { bg: "linear-gradient(135deg, #ca8a04, #854d0e)", dot: "#facc15" },
+      "Enterprise / Legacy": { bg: "linear-gradient(135deg, #475569, #334155)", dot: "#cbd5e1" }
+    };
+
+    const languages = [
+  {
+    "name": "JavaScript",
+    "area": "Web",
+    "description": "A dynamic, prototype-based language standardized as ECMAScript. Runs in browsers and other runtimes.",
+    "strengths": [
+      "Native browser scripting",
+      "flexible functions and objects",
+      "large ecosystem."
+    ],
+    "weaknesses": [
+      "Dynamic type errors at runtime",
+      "coercion surprises",
+      "CPU-heavy work can block an event loop."
+    ],
+    "comparisons": {
+      "Web": "Runs directly in browsers, unlike TypeScript which typically needs transformation or PHP which runs on servers.",
+      "General Purpose": "Dynamic typing and event-driven I/O rather than Java or C#'s static typing.",
+      "Scripting": "Asynchronous I/O and JSON handling suit network-oriented scripts.",
+      "Mobile": "Unlike Swift or Kotlin, JavaScript typically reaches native mobile apps through a cross-platform toolkit such as React Native."
+    },
+    "technologies": [
+      {
+        "name": "Node.js",
+        "type": "Runtime",
+        "description": "Runs JavaScript outside browsers and provides file and network APIs."
+      },
+      {
+        "name": "React",
+        "type": "UI library",
+        "description": "Builds interfaces using components and state."
+      },
+      {
+        "name": "Express",
+        "type": "Web framework",
+        "description": "Provides HTTP routing and middleware on Node.js."
+      },
+      {
+        "name": "Next.js",
+        "type": "Web framework",
+        "description": "Adds routing and rendering features to React."
+      }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "area": "Web",
+    "description": "A language extending JavaScript with static type syntax; normally transformed into JavaScript before execution.",
+    "strengths": [
+      "Early type checking",
+      "better editor tooling",
+      "compatible with JavaScript ecosystem."
+    ],
+    "weaknesses": [
+      "Types are erased at runtime",
+      "additional build tooling",
+      "complex types can be difficult."
+    ],
+    "comparisons": {
+      "Web": "Adds compile-time type checking to JavaScript without changing its runtime behavior.",
+      "General Purpose": "Static structural typing with access to the JavaScript ecosystem, unlike nominally typed Java.",
+      "Mobile": "Adds compile-time type checking to JavaScript-based mobile development, unlike plain JavaScript.",
+      "Scripting": "Offers static checking for larger scripts, unlike plain JavaScript, but requires a TypeScript-capable execution or build tool."
+    },
+    "technologies": [
+      {
+        "name": "React",
+        "type": "UI library",
+        "description": "Supports typed components and props."
+      },
+      {
+        "name": "Next.js",
+        "type": "Web framework",
+        "description": "React application framework with TypeScript support."
+      },
+      {
+        "name": "NestJS",
+        "type": "Backend framework",
+        "description": "Uses TypeScript-oriented modules and dependency injection."
+      },
+      {
+        "name": "Angular",
+        "type": "Web framework",
+        "description": "Uses TypeScript for structured browser applications."
+      }
+    ]
+  },
+  {
+    "name": "Python",
+    "area": "Scientific / Data",
+    "description": "A high-level, dynamically typed language emphasizing readable code and rapid development.",
+    "strengths": [
+      "Readable syntax",
+      "extensive data and AI libraries",
+      "rapid prototyping."
+    ],
+    "weaknesses": [
+      "Typically slower for pure CPU-bound loops than native languages",
+      "dynamic typing can hide errors",
+      "packaging complexity."
+    ],
+    "comparisons": {
+      "Scientific / Data": "Broad AI and data ecosystem, compared with R's statistical focus and Julia's numerical performance.",
+      "General Purpose": "Concise dynamic code compared with statically typed Java or C#.",
+      "Web": "Rapid server development but not a native browser language.",
+      "Scripting": "Better suited to structured cross-platform scripts than shell pipelines."
+    },
+    "technologies": [
+      {
+        "name": "Django",
+        "type": "Web framework",
+        "description": "Provides routing, ORM and authentication."
+      },
+      {
+        "name": "FastAPI",
+        "type": "Web framework",
+        "description": "Builds HTTP APIs with Python type hints."
+      },
+      {
+        "name": "NumPy",
+        "type": "Numerical library",
+        "description": "Provides array operations."
+      },
+      {
+        "name": "PyTorch",
+        "type": "ML library",
+        "description": "Provides tensors and neural-network training, and much of its core uses native code."
+      },
+      {
+        "name": "Selenium",
+        "type": "Automation library",
+        "description": "Python bindings control web browsers."
+      }
+    ]
+  },
+  {
+    "name": "Java",
+    "area": "General Purpose",
+    "description": "A statically typed, class-based language commonly compiled to JVM bytecode.",
+    "strengths": [
+      "Portable JVM ecosystem",
+      "mature enterprise tools",
+      "managed memory."
+    ],
+    "weaknesses": [
+      "Verbose code in some cases",
+      "JVM startup and memory overhead",
+      "less low-level control than C."
+    ],
+    "comparisons": {
+      "General Purpose": "JVM portability and a mature class-based ecosystem, compared with C#'s .NET ecosystem and Python's dynamic typing.",
+      "Enterprise / Legacy": "Long-established enterprise JVM applications and tooling, rather than COBOL's mainframe focus.",
+      "Web": "Server-side JVM ecosystem with static typing rather than dynamic PHP."
+    },
+    "technologies": [
+      {
+        "name": "JVM",
+        "type": "Runtime",
+        "description": "Executes Java bytecode and manages memory."
+      },
+      {
+        "name": "Spring Boot",
+        "type": "Web framework",
+        "description": "Simplifies building and configuring JVM services."
+      },
+      {
+        "name": "Maven",
+        "type": "Build tool",
+        "description": "Manages Java builds and dependencies."
+      },
+      {
+        "name": "JUnit",
+        "type": "Testing framework",
+        "description": "Supports automated JVM tests."
+      }
+    ]
+  },
+  {
+    "name": "C#",
+    "area": "General Purpose",
+    "description": "A statically typed, multi-paradigm language closely associated with the .NET platform.",
+    "strengths": [
+      "Strong type system",
+      "LINQ and async/await",
+      "mature tooling."
+    ],
+    "weaknesses": [
+      ".NET runtime dependency for common deployments",
+      "ecosystem-specific APIs",
+      "native resource use requires care."
+    ],
+    "comparisons": {
+      "General Purpose": "LINQ and .NET integration distinguish it from Java's JVM ecosystem.",
+      "Web": "ASP.NET Core provides a typed server-side stack, unlike browser-native JavaScript.",
+      "Enterprise / Legacy": "Strong .NET business and Windows integration compared with JVM-centered Java.",
+      "Mobile": "Shares .NET application code across platforms with .NET MAUI."
+    },
+    "technologies": [
+      {
+        "name": ".NET",
+        "type": "Development platform",
+        "description": "Includes a runtime, SDK and base libraries for C# and other languages."
+      },
+      {
+        "name": "ASP.NET Core",
+        "type": "Web framework",
+        "description": "Builds HTTP APIs and web applications."
+      },
+      {
+        "name": "EF Core",
+        "type": "ORM",
+        "description": "Maps application objects to database operations."
+      },
+      {
+        "name": "Unity",
+        "type": "Game engine",
+        "description": "Uses C# for game scripting."
+      },
+      {
+        "name": ".NET MAUI",
+        "type": "UI framework",
+        "description": "Builds cross-platform native applications."
+      }
+    ]
+  },
+  {
+    "name": "Dart",
+    "area": "Mobile",
+    "description": "A statically typed language with sound null safety, designed for client and other applications.",
+    "strengths": [
+      "JIT development and AOT native builds",
+      "async support",
+      "null safety."
+    ],
+    "weaknesses": [
+      "Smaller ecosystem outside Flutter",
+      "fewer native platform libraries",
+      "limited adoption in some server domains."
+    ],
+    "comparisons": {
+      "Mobile": "Flutter enables shared UI rendering across Android and iOS, unlike platform-native Kotlin and Swift.",
+      "General Purpose": "Client-oriented tooling with JIT and AOT compilation compared with Java's JVM focus.",
+      "Web": "Can compile to JavaScript for browser apps, unlike JavaScript's native browser execution."
+    },
+    "technologies": [
+      {
+        "name": "Flutter",
+        "type": "UI framework / SDK",
+        "description": "Builds cross-platform apps with Dart widgets."
+      },
+      {
+        "name": "Dart SDK",
+        "type": "SDK",
+        "description": "Provides compiler, runtime tools and libraries."
+      },
+      {
+        "name": "Riverpod",
+        "type": "State management library",
+        "description": "Manages reactive state and dependencies."
+      },
+      {
+        "name": "Dio",
+        "type": "HTTP client library",
+        "description": "Provides networking APIs for Dart."
+      }
+    ]
+  },
+  {
+    "name": "Kotlin",
+    "area": "Mobile",
+    "description": "A statically typed language with null safety and strong Java interoperability; supports JVM and other targets.",
+    "strengths": [
+      "Concise syntax",
+      "null safety",
+      "coroutine libraries",
+      "Java interoperability."
+    ],
+    "weaknesses": [
+      "Build complexity for some projects",
+      "platform differences",
+      "smaller non-JVM ecosystem."
+    ],
+    "comparisons": {
+      "Mobile": "Native Android integration and Java interoperability distinguish it from Swift's Apple focus and Dart's shared Flutter UI.",
+      "General Purpose": "Concise null-safe JVM code compared with Java.",
+      "Enterprise / Legacy": "Can gradually integrate into existing Java services.",
+      "Web": "Offers JVM interoperability for web backends, with concise null-safe syntax compared with Java."
+    },
+    "technologies": [
+      {
+        "name": "Android SDK",
+        "type": "SDK",
+        "description": "Provides Android APIs accessible from Kotlin and Java."
+      },
+      {
+        "name": "Jetpack Compose",
+        "type": "UI toolkit",
+        "description": "Uses Kotlin to describe Android UI."
+      },
+      {
+        "name": "Ktor",
+        "type": "Framework",
+        "description": "Builds Kotlin clients and servers."
+      },
+      {
+        "name": "Kotlin Multiplatform",
+        "type": "Tooling",
+        "description": "Shares Kotlin code across supported platforms."
+      }
+    ]
+  },
+  {
+    "name": "Swift",
+    "area": "Mobile",
+    "description": "A statically typed language designed for safety and performance, widely used for Apple platforms.",
+    "strengths": [
+      "Optionals and strong typing",
+      "native Apple tooling",
+      "value types."
+    ],
+    "weaknesses": [
+      "Apple-centric ecosystem",
+      "platform-specific APIs",
+      "interoperability with older Objective-C can add complexity."
+    ],
+    "comparisons": {
+      "Mobile": "Native Apple development with modern safety features compared with Objective-C and Android-focused Kotlin.",
+      "General Purpose": "Value semantics and native compilation rather than JVM bytecode."
+    },
+    "technologies": [
+      {
+        "name": "SwiftUI",
+        "type": "UI framework",
+        "description": "Declarative UI for Apple platforms."
+      },
+      {
+        "name": "UIKit",
+        "type": "UI framework",
+        "description": "Apple UI toolkit callable from Swift."
+      },
+      {
+        "name": "Vapor",
+        "type": "Web framework",
+        "description": "Builds server-side Swift applications."
+      }
+    ]
+  },
+  {
+    "name": "PHP",
+    "area": "Web",
+    "description": "A dynamic language widely used to generate web content and implement server-side applications.",
+    "strengths": [
+      "Simple web deployment",
+      "mature CMS ecosystem",
+      "strong web frameworks."
+    ],
+    "weaknesses": [
+      "Inconsistent legacy APIs",
+      "dynamic typing risks without checks",
+      "long-running workloads require extra care."
+    ],
+    "comparisons": {
+      "Web": "Server-side request-oriented development and widespread hosting, unlike browser-native JavaScript.",
+      "General Purpose": "A general-purpose language with an ecosystem especially oriented toward server-side web development, unlike Python’s broader scientific ecosystem.",
+      "Scripting": "Can run standalone command-line scripts; its ecosystem is more web-oriented than Python or Bash."
+    },
+    "technologies": [
+      {
+        "name": "Laravel",
+        "type": "Web framework",
+        "description": "Provides routing, ORM and application conventions."
+      },
+      {
+        "name": "Symfony",
+        "type": "Web framework",
+        "description": "Provides reusable PHP components and web tooling."
+      },
+      {
+        "name": "WordPress",
+        "type": "CMS",
+        "description": "PHP-based content management system."
+      },
+      {
+        "name": "Composer",
+        "type": "Package manager",
+        "description": "Manages PHP dependencies."
+      }
+    ]
+  },
+  {
+    "name": "Ruby",
+    "area": "Scripting",
+    "description": "A dynamic, object-oriented language focused on expressive and readable code.",
+    "strengths": [
+      "Expressive syntax",
+      "metaprogramming",
+      "productive web tooling."
+    ],
+    "weaknesses": [
+      "Runtime type errors",
+      "pure Ruby CPU performance",
+      "complex metaprogramming can obscure behavior."
+    ],
+    "comparisons": {
+      "Scripting": "Highly object-oriented and expressive compared with Bash's command pipelines.",
+      "Web": "Convention-driven Rails ecosystem compared with PHP's hosting model.",
+      "General Purpose": "Dynamic object model and flexible syntax rather than static typing."
+    },
+    "technologies": [
+      {
+        "name": "Ruby on Rails",
+        "type": "Web framework",
+        "description": "Convention-based web application development."
+      },
+      {
+        "name": "Sinatra",
+        "type": "Web framework",
+        "description": "Minimal HTTP application framework."
+      },
+      {
+        "name": "Bundler",
+        "type": "Dependency tool",
+        "description": "Manages Ruby gem dependencies."
+      }
+    ]
+  },
+  {
+    "name": "Go",
+    "area": "Systems",
+    "description": "A statically typed compiled language designed for simple, concurrent software and network services.",
+    "strengths": [
+      "Fast builds",
+      "goroutines and channels",
+      "easy binary deployment."
+    ],
+    "weaknesses": [
+      "Garbage collection overhead in some workloads",
+      "intentionally limited language abstractions",
+      "less low-level control than Rust."
+    ],
+    "comparisons": {
+      "Systems": "Garbage-collected concurrency and simple deployment rather than C's manual memory or Rust's ownership.",
+      "General Purpose": "Small syntax and compiled binaries compared with Java or C# runtimes.",
+      "Web": "Native HTTP support and goroutines for concurrent servers."
+    },
+    "technologies": [
+      {
+        "name": "Gin",
+        "type": "Web framework",
+        "description": "Provides HTTP routing and middleware."
+      },
+      {
+        "name": "Kubernetes",
+        "type": "Infrastructure software",
+        "description": "Container orchestration system largely written in Go."
+      },
+      {
+        "name": "Docker Engine",
+        "type": "Infrastructure software",
+        "description": "Container engine substantially written in Go."
+      }
+    ]
+  },
+  {
+    "name": "Rust",
+    "area": "Systems",
+    "description": "A compiled language using ownership and borrowing to enforce memory safety in safe code without garbage collection.",
+    "strengths": [
+      "Memory safety",
+      "native performance",
+      "strong concurrency checks."
+    ],
+    "weaknesses": [
+      "Steep ownership learning curve",
+      "longer compilation in some projects",
+      "complex types."
+    ],
+    "comparisons": {
+      "Systems": "Compile-time ownership checks without garbage collection distinguish it from C, C++ and Go.",
+      "General Purpose": "Strong native safety guarantees rather than managed garbage collection.",
+      "Web": "Native performance and memory safety for backend services, with more complex ownership than Go."
+    },
+    "technologies": [
+      {
+        "name": "Cargo",
+        "type": "Build / package tool",
+        "description": "Builds Rust projects and manages crates."
+      },
+      {
+        "name": "Tokio",
+        "type": "Async runtime library",
+        "description": "Supports asynchronous Rust I/O."
+      },
+      {
+        "name": "Axum",
+        "type": "Web framework",
+        "description": "Builds HTTP services using Rust and Tokio."
+      },
+      {
+        "name": "Tauri",
+        "type": "Application toolkit",
+        "description": "Uses Rust for desktop application backends."
+      }
+    ]
+  },
+  {
+    "name": "C",
+    "area": "Systems",
+    "description": "A procedural compiled language with direct memory access and a small core language.",
+    "strengths": [
+      "Low-level control",
+      "portability across hardware",
+      "small runtime requirements."
+    ],
+    "weaknesses": [
+      "Manual memory management",
+      "undefined behavior",
+      "limited high-level abstractions."
+    ],
+    "comparisons": {
+      "Systems": "Small procedural core and direct memory control, unlike C++ abstractions or Rust's ownership checks.",
+      "General Purpose": "Unlike Java or C#, C offers manual memory management and direct access to low-level representations without a managed runtime requirement."
+    },
+    "technologies": [
+      {
+        "name": "Linux kernel",
+        "type": "Operating system kernel",
+        "description": "A major kernel written primarily in C, with some Rust support."
+      },
+      {
+        "name": "SQLite",
+        "type": "Database engine",
+        "description": "Embedded relational database implemented in C."
+      },
+      {
+        "name": "CPython",
+        "type": "Language implementation",
+        "description": "Reference Python implementation primarily written in C."
+      }
+    ]
+  },
+  {
+    "name": "C++",
+    "area": "Systems",
+    "description": "A compiled multi-paradigm language combining low-level control with classes, templates and generic programming.",
+    "strengths": [
+      "Native performance",
+      "flexible abstractions",
+      "large systems and game ecosystem."
+    ],
+    "weaknesses": [
+      "Complex language and builds",
+      "memory-safety hazards",
+      "undefined behavior."
+    ],
+    "comparisons": {
+      "Systems": "Templates and object-oriented abstractions with native control compared with C, with fewer enforced memory guarantees than Rust.",
+      "General Purpose": "Native performance and generic templates with more complexity than managed languages."
+    },
+    "technologies": [
+      {
+        "name": "Unreal Engine",
+        "type": "Game engine",
+        "description": "Uses C++ for game and engine development."
+      },
+      {
+        "name": "Qt",
+        "type": "UI framework",
+        "description": "Cross-platform C++ application toolkit."
+      },
+      {
+        "name": "OpenCV",
+        "type": "Computer vision library",
+        "description": "C++ core with bindings for other languages."
+      }
+    ]
+  },
+  {
+    "name": "Objective-C",
+    "area": "Mobile",
+    "description": "A C-based language with dynamic object messaging, historically central to Apple development.",
+    "strengths": [
+      "C interoperability",
+      "mature Apple APIs",
+      "dynamic runtime."
+    ],
+    "weaknesses": [
+      "Verbose messaging syntax",
+      "weaker modern safety ergonomics than Swift",
+      "legacy-heavy usage."
+    ],
+    "comparisons": {
+      "Mobile": "Dynamic message dispatch and C compatibility for older Apple code, compared with Swift's modern type safety.",
+      "General Purpose": "Extends C with dynamic message dispatch and an object model, unlike the primarily static dispatch model of C++."
+    },
+    "technologies": [
+      {
+        "name": "Foundation",
+        "type": "Library",
+        "description": "Apple core application APIs available from Objective-C."
+      },
+      {
+        "name": "UIKit",
+        "type": "UI framework",
+        "description": "Apple UI toolkit used by Objective-C applications."
+      }
+    ]
+  },
+  {
+    "name": "Haskell",
+    "area": "Functional Programming",
+    "description": "A statically typed, purely functional language with lazy evaluation by default.",
+    "strengths": [
+      "Strong type inference",
+      "pure functions",
+      "powerful abstractions."
+    ],
+    "weaknesses": [
+      "Learning curve",
+      "lazy evaluation can complicate performance",
+      "smaller mainstream ecosystem."
+    ],
+    "comparisons": {
+      "Functional Programming": "Purity and default laziness distinguish it from eager, multi-paradigm F# and Scala.",
+      "General Purpose": "Uses pure functional programming, lazy evaluation and static typing, rather than the imperative style common in C or Java."
+    },
+    "technologies": [
+      {
+        "name": "GHC",
+        "type": "Compiler",
+        "description": "Compiles Haskell programs."
+      },
+      {
+        "name": "Cabal",
+        "type": "Build / package tool",
+        "description": "Builds and manages Haskell packages."
+      },
+      {
+        "name": "Yesod",
+        "type": "Web framework",
+        "description": "Uses Haskell types for web development."
+      }
+    ]
+  },
+  {
+    "name": "Elixir",
+    "area": "Functional Programming",
+    "description": "A dynamic functional language running on the Erlang BEAM virtual machine.",
+    "strengths": [
+      "Lightweight processes",
+      "fault-tolerant OTP ecosystem",
+      "expressive syntax."
+    ],
+    "weaknesses": [
+      "Not optimized for numeric CPU-heavy computation",
+      "dynamic typing",
+      "smaller ecosystem."
+    ],
+    "comparisons": {
+      "Functional Programming": "Functional BEAM concurrency with Ruby-like syntax, unlike statically typed Haskell or F#.",
+      "Web": "Phoenix supports real-time connections with BEAM processes rather than typical request-thread models.",
+      "General Purpose": "Uses lightweight isolated processes and fault-tolerant supervision on the BEAM, rather than conventional shared-memory threads."
+    },
+    "technologies": [
+      {
+        "name": "Phoenix",
+        "type": "Web framework",
+        "description": "Builds Elixir web apps and real-time channels."
+      },
+      {
+        "name": "Ecto",
+        "type": "Data library",
+        "description": "Provides database queries and changesets."
+      },
+      {
+        "name": "Mix",
+        "type": "Build tool",
+        "description": "Manages Elixir projects and dependencies."
+      }
+    ]
+  },
+  {
+    "name": "Erlang",
+    "area": "Functional Programming",
+    "description": "A dynamic functional language designed for concurrent, distributed and fault-tolerant systems.",
+    "strengths": [
+      "Lightweight isolated processes",
+      "supervision",
+      "resilient messaging."
+    ],
+    "weaknesses": [
+      "Unfamiliar syntax",
+      "limited numerical performance",
+      "narrower general application ecosystem."
+    ],
+    "comparisons": {
+      "Functional Programming": "Designed around message-passing and fault tolerance rather than Haskell's pure type-driven computation.",
+      "General Purpose": "Designed around concurrent processes, message passing and fault tolerance, unlike conventional object-oriented application languages."
+    },
+    "technologies": [
+      {
+        "name": "BEAM",
+        "type": "Virtual machine",
+        "description": "Runs Erlang and Elixir code."
+      },
+      {
+        "name": "OTP",
+        "type": "Platform / libraries",
+        "description": "Provides supervision and distributed application patterns."
+      },
+      {
+        "name": "Cowboy",
+        "type": "HTTP server",
+        "description": "Provides HTTP services on Erlang."
+      }
+    ]
+  },
+  {
+    "name": "F#",
+    "area": "Functional Programming",
+    "description": "A statically typed, functional-first language on .NET that also supports object-oriented programming.",
+    "strengths": [
+      "Type inference",
+      "discriminated unions",
+      ".NET interoperability."
+    ],
+    "weaknesses": [
+      "Smaller community than C#",
+      "functional learning curve",
+      "fewer F#-specific examples."
+    ],
+    "comparisons": {
+      "Functional Programming": "Functional-first .NET development, compared with Scala's JVM and Haskell's pure model.",
+      "General Purpose": "Type inference and pattern matching with .NET interoperability."
+    },
+    "technologies": [
+      {
+        "name": ".NET",
+        "type": "Development platform",
+        "description": "Runs F# alongside other .NET languages."
+      },
+      {
+        "name": "Giraffe",
+        "type": "Web framework",
+        "description": "Functional web development on ASP.NET Core."
+      },
+      {
+        "name": "Fable",
+        "type": "Compiler",
+        "description": "Compiles F# to JavaScript and other supported targets."
+      }
+    ]
+  },
+  {
+    "name": "Scala",
+    "area": "Functional Programming",
+    "description": "A statically typed language combining object-oriented and functional programming, primarily on the JVM.",
+    "strengths": [
+      "Expressive types",
+      "Java interoperability",
+      "functional abstractions."
+    ],
+    "weaknesses": [
+      "Complex type system",
+      "compilation overhead",
+      "learning curve."
+    ],
+    "comparisons": {
+      "Functional Programming": "Combines OOP and functional programming on the JVM rather than Haskell's purity or F#'s .NET focus.",
+      "Scientific / Data": "JVM-based distributed data processing compared with Python's interactive data ecosystem.",
+      "General Purpose": "More expressive functional types than conventional Java, at added complexity."
+    },
+    "technologies": [
+      {
+        "name": "Apache Spark",
+        "type": "Data processing engine",
+        "description": "Core implementation uses Scala, and APIs exist for other languages."
+      },
+      {
+        "name": "Play",
+        "type": "Web framework",
+        "description": "Builds Scala and Java web applications."
+      },
+      {
+        "name": "sbt",
+        "type": "Build tool",
+        "description": "Manages Scala builds and dependencies."
+      }
+    ]
+  },
+  {
+    "name": "Lua",
+    "area": "Scripting",
+    "description": "A lightweight dynamic language commonly embedded in larger applications.",
+    "strengths": [
+      "Small footprint",
+      "simple embedding",
+      "flexible tables."
+    ],
+    "weaknesses": [
+      "Small standard library",
+      "dynamic typing",
+      "fewer standalone application tools."
+    ],
+    "comparisons": {
+      "Scripting": "Designed for embedding in host software, unlike Python's broader standalone ecosystem.",
+      "General Purpose": "A small embeddable language with tables as a central abstraction, unlike larger standalone ecosystems such as Java."
+    },
+    "technologies": [
+      {
+        "name": "LuaJIT",
+        "type": "Language implementation",
+        "description": "Just-in-time implementation of Lua."
+      },
+      {
+        "name": "LÖVE",
+        "type": "Game framework",
+        "description": "Builds 2D games using Lua."
+      },
+      {
+        "name": "OpenResty",
+        "type": "Web platform",
+        "description": "Embeds LuaJIT scripting in an Nginx-based server platform."
+      }
+    ]
+  },
+  {
+    "name": "Perl",
+    "area": "Scripting",
+    "description": "A dynamic language historically popular for text processing, automation and system administration.",
+    "strengths": [
+      "Powerful text processing",
+      "regex support",
+      "mature CPAN modules."
+    ],
+    "weaknesses": [
+      "Syntax can be difficult to read",
+      "implicit behavior",
+      "smaller modern application ecosystem."
+    ],
+    "comparisons": {
+      "Scripting": "Rich built-in text and regular-expression idioms compared with Python's more uniform syntax.",
+      "General Purpose": "Emphasizes flexible text processing and concise expressions, unlike Java’s more explicit class-oriented style."
+    },
+    "technologies": [
+      {
+        "name": "CPAN",
+        "type": "Package ecosystem",
+        "description": "Distributes Perl modules."
+      },
+      {
+        "name": "Mojolicious",
+        "type": "Web framework",
+        "description": "Builds Perl web services."
+      },
+      {
+        "name": "DBI",
+        "type": "Database interface",
+        "description": "Standard database access interface for Perl."
+      }
+    ]
+  },
+  {
+    "name": "Bash",
+    "area": "Scripting",
+    "description": "A Unix shell and scripting language for executing commands and combining processes.",
+    "strengths": [
+      "Pipelines",
+      "direct access to command-line tools",
+      "ubiquitous on Unix-like systems."
+    ],
+    "weaknesses": [
+      "Quoting pitfalls",
+      "weak structured data handling",
+      "difficult to maintain complex scripts."
+    ],
+    "comparisons": {
+      "Scripting": "Combines external commands and text pipelines directly instead of Python's general-purpose object model."
+    },
+    "technologies": [
+      {
+        "name": "Shell scripts",
+        "type": "Application type",
+        "description": "Automate commands, builds and server administration."
+      },
+      {
+        "name": "BATS",
+        "type": "Testing framework",
+        "description": "Tests shell scripts with Bash-based test cases."
+      },
+      {
+        "name": "Bash completion",
+        "type": "Shell tooling",
+        "description": "Provides programmable command completion."
+      }
+    ]
+  },
+  {
+    "name": "PowerShell",
+    "area": "Scripting",
+    "description": "A shell and scripting language built around objects and automation, using .NET.",
+    "strengths": [
+      "Object pipelines",
+      "administration tooling",
+      "cross-platform modern PowerShell."
+    ],
+    "weaknesses": [
+      "Verbose syntax in some tasks",
+      "ecosystem differences across operating systems",
+      "startup overhead."
+    ],
+    "comparisons": {
+      "Scripting": "Passes structured objects through pipelines rather than Bash's usual text streams."
+    },
+    "technologies": [
+      {
+        "name": "PowerShell modules",
+        "type": "Extension mechanism",
+        "description": "Package reusable automation commands."
+      },
+      {
+        "name": "Pester",
+        "type": "Testing framework",
+        "description": "Tests PowerShell scripts and modules."
+      },
+      {
+        "name": "Desired State Configuration",
+        "type": "Configuration tooling",
+        "description": "Describes and manages desired system configuration."
+      }
+    ]
+  },
+  {
+    "name": "R",
+    "area": "Scientific / Data",
+    "description": "A language and environment focused on statistics and data analysis.",
+    "strengths": [
+      "Statistical methods",
+      "visualization",
+      "rich research packages."
+    ],
+    "weaknesses": [
+      "Less common for general applications",
+      "memory-heavy workflows",
+      "unconventional syntax in some areas."
+    ],
+    "comparisons": {
+      "Scientific / Data": "Statistics-first workflows and plotting compared with Python's broader software and AI focus."
+    },
+    "technologies": [
+      {
+        "name": "ggplot2",
+        "type": "Visualization library",
+        "description": "Builds statistical graphics."
+      },
+      {
+        "name": "dplyr",
+        "type": "Data library",
+        "description": "Provides data manipulation verbs."
+      },
+      {
+        "name": "Shiny",
+        "type": "Web framework",
+        "description": "Builds interactive data applications."
+      }
+    ]
+  },
+  {
+    "name": "Julia",
+    "area": "Scientific / Data",
+    "description": "A dynamic language designed for technical computing with JIT compilation and multiple dispatch.",
+    "strengths": [
+      "High numerical performance potential",
+      "expressive mathematical code",
+      "composable dispatch."
+    ],
+    "weaknesses": [
+      "Compilation latency",
+      "smaller ecosystem",
+      "performance depends on type stability."
+    ],
+    "comparisons": {
+      "Scientific / Data": "JIT-compiled numerical code and multiple dispatch compared with Python's reliance on native numerical libraries.",
+      "General Purpose": "Uses multiple dispatch and specializes compiled code for concrete types, combining dynamic syntax with numerical performance goals."
+    },
+    "technologies": [
+      {
+        "name": "JuMP",
+        "type": "Optimization library",
+        "description": "Models mathematical optimization problems."
+      },
+      {
+        "name": "DataFrames.jl",
+        "type": "Data library",
+        "description": "Manipulates tabular data."
+      },
+      {
+        "name": "DifferentialEquations.jl",
+        "type": "Numerical library",
+        "description": "Solves differential equations."
+      }
+    ]
+  },
+  {
+    "name": "MATLAB",
+    "area": "Scientific / Data",
+    "description": "A matrix-oriented programming language and commercial technical computing environment.",
+    "strengths": [
+      "Integrated numerical tools",
+      "visualization",
+      "engineering toolboxes."
+    ],
+    "weaknesses": [
+      "Licensing costs for many deployments",
+      "proprietary environment",
+      "less common for general software."
+    ],
+    "comparisons": {
+      "Scientific / Data": "Integrated commercial engineering toolboxes and matrix-first workflow versus open-source Python or Julia."
+    },
+    "technologies": [
+      {
+        "name": "Simulink",
+        "type": "Modeling platform",
+        "description": "Integrates with MATLAB for simulation and model-based engineering."
+      },
+      {
+        "name": "Signal Processing Toolbox",
+        "type": "Library",
+        "description": "Provides signal processing functions."
+      },
+      {
+        "name": "MATLAB App Designer",
+        "type": "UI tool",
+        "description": "Builds interactive MATLAB applications."
+      }
+    ]
+  },
+  {
+    "name": "Fortran",
+    "area": "Scientific / Data",
+    "description": "A compiled language developed for numerical and scientific computation.",
+    "strengths": [
+      "Efficient array and numerical computation",
+      "established HPC libraries",
+      "compiler optimization."
+    ],
+    "weaknesses": [
+      "Less common general-purpose ecosystem",
+      "legacy code can be hard to modernize",
+      "fewer modern application libraries."
+    ],
+    "comparisons": {
+      "Scientific / Data": "Compiled numerical arrays and long-established HPC code compared with Python's higher-level workflows.",
+      "General Purpose": "A compiled general-purpose language particularly optimized for numerical arrays, unlike languages centered on web or UI applications."
+    },
+    "technologies": [
+      {
+        "name": "LAPACK",
+        "type": "Numerical library",
+        "description": "Core linear algebra routines originally written in Fortran."
+      },
+      {
+        "name": "BLAS",
+        "type": "Numerical library interface",
+        "description": "Standard basic linear algebra routines with Fortran implementations."
+      },
+      {
+        "name": "Fortran Package Manager",
+        "type": "Build / package tool",
+        "description": "Builds Fortran projects and manages packages."
+      }
+    ]
+  },
+  {
+    "name": "COBOL",
+    "area": "Enterprise / Legacy",
+    "description": "A business-oriented language designed for readable record processing and commercial applications.",
+    "strengths": [
+      "Decimal arithmetic",
+      "established transaction systems",
+      "durable mainframe code."
+    ],
+    "weaknesses": [
+      "Verbose syntax",
+      "smaller modern talent pool",
+      "limited modern application ecosystem."
+    ],
+    "comparisons": {
+      "Enterprise / Legacy": "Record-oriented business processing and decimal arithmetic compared with Java's general enterprise ecosystem."
+    },
+    "technologies": [
+      {
+        "name": "GnuCOBOL",
+        "type": "Compiler",
+        "description": "Compiles COBOL applications."
+      },
+      {
+        "name": "IBM CICS",
+        "type": "Transaction platform",
+        "description": "Runs enterprise transactions including COBOL applications."
+      },
+      {
+        "name": "IBM Enterprise COBOL",
+        "type": "Compiler",
+        "description": "Compiles COBOL for IBM mainframe environments."
+      }
+    ]
+  },
+  {
+    "name": "ABAP",
+    "area": "Enterprise / Legacy",
+    "description": "A language designed for business applications within SAP environments.",
+    "strengths": [
+      "Integrated SAP business data and processes",
+      "domain-specific enterprise tooling."
+    ],
+    "weaknesses": [
+      "Strong SAP platform dependency",
+      "limited use outside SAP",
+      "platform-specific development conventions."
+    ],
+    "comparisons": {
+      "Enterprise / Legacy": "Direct SAP ecosystem integration rather than general-purpose Java or COBOL mainframe workloads."
+    },
+    "technologies": [
+      {
+        "name": "ABAP Platform",
+        "type": "Application platform",
+        "description": "Runs ABAP business applications."
+      },
+      {
+        "name": "ABAP RESTful Application Programming Model",
+        "type": "Application model",
+        "description": "Builds service-oriented SAP applications."
+      },
+      {
+        "name": "ABAP Unit",
+        "type": "Testing framework",
+        "description": "Tests ABAP code."
+      }
+    ]
+  },
+  {
+    "name": "Ada",
+    "area": "Enterprise / Legacy",
+    "description": "A statically typed compiled language designed for reliable, large and safety-critical systems.",
+    "strengths": [
+      "Strong typing",
+      "range constraints",
+      "built-in tasking and safety-oriented features."
+    ],
+    "weaknesses": [
+      "Smaller ecosystem",
+      "verbose code",
+      "specialized tooling and expertise."
+    ],
+    "comparisons": {
+      "Enterprise / Legacy": "Safety-critical reliability and explicit constraints rather than business-record processing.",
+      "Systems": "Strong type and range checks with tasking features compared with C's minimal runtime checks.",
+      "General Purpose": "Emphasizes strong typing, contracts and reliability more explicitly than many general-purpose application languages."
+    },
+    "technologies": [
+      {
+        "name": "GNAT",
+        "type": "Compiler",
+        "description": "Compiles Ada programs."
+      },
+      {
+        "name": "SPARK",
+        "type": "Language subset / tooling",
+        "description": "Supports formal verification of Ada-based programs."
+      },
+      {
+        "name": "Ravenscar profile",
+        "type": "Concurrency profile",
+        "description": "Restricts Ada tasking for analyzable real-time systems."
+      }
+    ]
+  },
+  {
+    "name": "Pascal",
+    "area": "Enterprise / Legacy",
+    "description": "A structured, statically typed language originally designed for teaching and disciplined programming; has object-oriented dialects.",
+    "strengths": [
+      "Readable structured syntax",
+      "strong typing",
+      "native development in modern dialects."
+    ],
+    "weaknesses": [
+      "Smaller modern ecosystem",
+      "dialect fragmentation",
+      "fewer current mainstream frameworks."
+    ],
+    "comparisons": {
+      "Enterprise / Legacy": "Structured educational roots and desktop legacy code, compared with COBOL's business records.",
+      "General Purpose": "Readable structured syntax and mature Object Pascal dialects compared with larger Java ecosystems.",
+      "Systems": "Some Pascal implementations support native compilation and low-level access, while emphasizing structured programming more than C."
+    },
+    "technologies": [
+      {
+        "name": "Free Pascal",
+        "type": "Compiler",
+        "description": "Compiles Pascal and Object Pascal dialects."
+      },
+      {
+        "name": "Delphi",
+        "type": "Development platform",
+        "description": "Uses Object Pascal for application development."
+      },
+      {
+        "name": "Lazarus",
+        "type": "IDE / toolkit",
+        "description": "Supports cross-platform Free Pascal GUI development."
+      }
+    ]
+  }
+];
+
+    const filterOptions = [
+      "All",
+      "General Purpose",
+      "Web",
+      "Mobile",
+      "Systems",
+      "Functional Programming",
+      "Scripting",
+      "Scientific / Data",
+      "Enterprise / Legacy"
+    ];
+
+    const areaDescriptions = {
+      "All": "Explore the programming languages of the world. This learning catalog currently lists 32 representative languages, not every language ever created. Each language may belong to several areas.",
+      "General Purpose": "Languages designed to solve many different kinds of problems, rather than being restricted to one task or platform.",
+      "Web": "Languages used to build websites, web interfaces, APIs and web servers. Some run in browsers, while others execute on the server.",
+      "Mobile": "Languages commonly used to develop smartphone and tablet applications, either natively for a platform or through cross-platform frameworks.",
+      "Systems": "Languages commonly used for operating systems, low-level software, infrastructure and performance-sensitive services, where resource control and efficiency matter.",
+      "Functional Programming": "Languages that emphasize functions, immutable data and expressions. Some enforce purity; others combine functional and object-oriented approaches. This is a programming paradigm, not an industry.",
+      "Scripting": "Languages commonly used for automation, command execution, text processing and connecting existing tools, often with quick execution or minimal setup.",
+      "Scientific / Data": "Languages used for statistics, numerical computation, simulations, data analysis and machine learning.",
+      "Enterprise / Legacy": "Languages associated with established business systems or long-lived specialized systems, including enterprise applications and safety-critical software. Legacy does not mean obsolete."
+    };
+    const zhData = {"JavaScript": {"description": "一种以原型为基础、动态类型的语言，遵循 ECMAScript 标准，可在浏览器及其他运行环境中执行。", "strengths": ["浏览器原生支持", "灵活的函数和对象", "庞大的生态"], "weaknesses": ["类型错误可能在运行时出现", "隐式类型转换容易产生意外", "CPU 密集任务可能阻塞事件循环"], "comparisons": {"Web": "可直接在浏览器运行，不像 TypeScript 通常需要转换，也不像 PHP 主要在服务端运行", "General Purpose": "与 Java、C# 的静态类型不同，采用动态类型和事件驱动 I/O", "Scripting": "异步 I/O 和 JSON 处理适合网络脚本", "Mobile": "与 Swift 或 Kotlin 不同，JavaScript 通常通过 React Native 等跨平台工具开发原生移动应用。"}, "technologies": {"Node.js": "在浏览器之外运行 JavaScript，并提供文件和网络 API", "React": "通过组件和状态构建界面", "Express": "提供 Node.js 上的 HTTP 路由和中间件", "Next.js": "为 React 增加路由和渲染功能"}}, "TypeScript": {"description": "在 JavaScript 基础上增加静态类型语法的语言，通常转换为 JavaScript 后执行。", "strengths": ["提前检查类型", "更好的编辑器工具", "兼容 JavaScript 生态"], "weaknesses": ["类型在运行时被擦除", "需要额外构建工具", "复杂类型较难理解"], "comparisons": {"Web": "在不改变 JavaScript 运行行为的情况下增加编译期类型检查", "General Purpose": "采用静态结构化类型并可使用 JS 生态，不同于 Java 的名义类型", "Mobile": "与普通 JavaScript 相比，它为基于 JavaScript 的移动开发增加编译期类型检查。", "Scripting": "与普通 JavaScript 相比，它为较大型脚本提供静态检查，但需要支持 TypeScript 的执行或构建工具。"}, "technologies": {"React": "支持带类型的组件与属性", "Next.js": "支持 TypeScript 的 React 应用框架", "NestJS": "使用面向 TypeScript 的模块和依赖注入", "Angular": "使用 TypeScript 构建结构化浏览器应用"}}, "Python": {"description": "一种高级动态类型语言，强调代码可读性与快速开发。", "strengths": ["语法易读", "丰富的数据和 AI 库", "快速原型开发"], "weaknesses": ["纯 CPU 密集循环通常慢于原生语言", "动态类型可能隐藏错误", "打包较复杂"], "comparisons": {"Scientific / Data": "AI 和数据生态广泛，相比 R 更通用，相比 Julia 更依赖成熟库", "General Purpose": "相比 Java 和 C#，动态类型代码更简洁", "Web": "服务端开发迅速，但不是浏览器原生语言", "Scripting": "相比 Shell 管道，更适合结构化跨平台脚本"}, "technologies": {"Django": "提供路由、ORM 和身份验证", "FastAPI": "利用类型提示构建 HTTP API", "NumPy": "提供数组运算", "PyTorch": "提供张量和神经网络训练，核心大量使用原生代码", "Selenium": "Python 绑定用于控制浏览器"}}, "Java": {"description": "一种静态类型、基于类的语言，通常编译为 JVM 字节码。", "strengths": ["可移植的 JVM 生态", "成熟的企业工具", "自动内存管理"], "weaknesses": ["某些场景代码冗长", "JVM 启动和内存开销", "底层控制不如 C"], "comparisons": {"General Purpose": "JVM 可移植性和成熟类生态区别于 C# 的 .NET 和 Python 的动态类型", "Enterprise / Legacy": "成熟企业 JVM 应用和工具，不同于 COBOL 的大型机定位", "Web": "静态类型服务端 JVM 生态，不同于动态 PHP"}, "technologies": {"JVM": "执行 Java 字节码并管理内存", "Spring Boot": "简化 JVM 服务构建和配置", "Maven": "管理 Java 构建与依赖", "JUnit": "支持 JVM 自动化测试"}}, "C#": {"description": "一种静态类型、多范式语言，与 .NET 平台紧密关联。", "strengths": ["强类型系统", "LINQ 与 async/await", "成熟工具"], "weaknesses": ["常见部署依赖 .NET 运行环境", "生态专属 API", "使用原生资源需要谨慎"], "comparisons": {"General Purpose": "LINQ 与 .NET 集成区别于 Java 的 JVM 生态", "Web": "ASP.NET Core 提供强类型服务端技术栈，而 JavaScript 可原生运行于浏览器", "Enterprise / Legacy": ".NET 企业及 Windows 集成区别于 Java 的 JVM 生态", "Mobile": "通过 .NET MAUI 共享跨平台应用代码"}, "technologies": {".NET": "包含面向 C# 等语言的运行时、SDK 和基础库", "ASP.NET Core": "构建 HTTP API 和 Web 应用", "EF Core": "将应用对象映射到数据库操作", "Unity": "使用 C# 编写游戏脚本", ".NET MAUI": "构建跨平台原生应用"}}, "Dart": {"description": "一种具有健全空值安全的静态类型语言，面向客户端及其他应用。", "strengths": ["JIT 开发与 AOT 原生构建", "支持异步", "空值安全"], "weaknesses": ["Flutter 之外的生态较小", "原生平台库较少", "部分服务端领域采用率较低"], "comparisons": {"Mobile": "Flutter 让 Android 和 iOS 共享 UI 渲染，不同于原生 Kotlin 和 Swift", "General Purpose": "面向客户端的 JIT/AOT 工具不同于 Java 的 JVM 定位", "Web": "可编译为 JavaScript 在浏览器运行，而 JS 可原生执行"}, "technologies": {"Flutter": "使用 Dart Widget 构建跨平台应用", "Dart SDK": "提供编译器、运行工具和库", "Riverpod": "管理响应式状态与依赖", "Dio": "提供 Dart 网络请求 API"}}, "Kotlin": {"description": "一种具备空值安全和 Java 互操作能力的静态类型语言，支持 JVM 等目标平台。", "strengths": ["语法简洁", "空值安全", "协程库", "Java 互操作"], "weaknesses": ["部分项目构建复杂", "平台间差异", "非 JVM 生态较小"], "comparisons": {"Mobile": "Android 原生集成和 Java 互操作区别于 Swift 的苹果生态及 Dart 的共享 Flutter UI", "General Purpose": "相比 Java，JVM 代码简洁且具备空值安全", "Enterprise / Legacy": "可以逐步集成到现有 Java 服务", "Web": "可利用 JVM 生态开发 Web 后端，与 Java 相比语法更简洁，并提供空值安全机制。"}, "technologies": {"Android SDK": "提供 Kotlin 和 Java 可调用的 Android API", "Jetpack Compose": "用 Kotlin 描述 Android UI", "Ktor": "构建 Kotlin 客户端与服务器", "Kotlin Multiplatform": "在支持的平台之间共享 Kotlin 代码"}}, "Swift": {"description": "一种注重安全和性能的静态类型语言，广泛用于苹果平台。", "strengths": ["Optional 和强类型", "苹果原生工具", "值类型"], "weaknesses": ["生态偏向苹果", "平台专用 API", "与旧 Objective-C 互操作可能增加复杂度"], "comparisons": {"Mobile": "相比 Objective-C 和面向 Android 的 Kotlin，具备现代安全特性的苹果原生开发", "General Purpose": "值语义与原生编译，不同于 JVM 字节码"}, "technologies": {"SwiftUI": "苹果平台声明式 UI", "UIKit": "Swift 可调用的苹果 UI 工具包", "Vapor": "构建 Swift 服务端应用"}}, "PHP": {"description": "一种广泛用于生成 Web 内容和实现服务端应用的动态语言。", "strengths": ["Web 部署简单", "成熟 CMS 生态", "强大的 Web 框架"], "weaknesses": ["历史 API 不一致", "缺少检查时存在动态类型风险", "长时间运行任务需要额外处理"], "comparisons": {"Web": "以服务端请求为中心，托管广泛，不同于浏览器原生 JavaScript", "General Purpose": "它是通用语言，但生态尤其偏向服务端 Web 开发，与 Python 广泛的科学计算生态不同。", "Scripting": "可独立执行命令行脚本，但生态比 Python 或 Bash 更偏向 Web 开发。"}, "technologies": {"Laravel": "提供路由、ORM 和应用约定", "Symfony": "提供可复用 PHP 组件和 Web 工具", "WordPress": "基于 PHP 的内容管理系统", "Composer": "管理 PHP 依赖"}}, "Ruby": {"description": "一种动态面向对象语言，注重表达力和可读性。", "strengths": ["语法富有表达力", "元编程", "高效 Web 开发工具"], "weaknesses": ["运行时类型错误", "纯 Ruby 的 CPU 性能", "复杂元编程可能降低可理解性"], "comparisons": {"Scripting": "相比 Bash 命令管道，更强调对象和表达力", "Web": "Rails 约定驱动生态区别于 PHP 托管模式", "General Purpose": "采用动态对象模型和灵活语法，而非静态类型"}, "technologies": {"Ruby on Rails": "基于约定的 Web 应用开发", "Sinatra": "轻量 HTTP 应用框架", "Bundler": "管理 Ruby gem 依赖"}}, "Go": {"description": "一种静态类型编译语言，面向简单、并发的软件和网络服务。", "strengths": ["快速构建", "goroutine 和 channel", "二进制部署方便"], "weaknesses": ["部分负载存在垃圾回收开销", "语言抽象刻意限制", "底层控制不如 Rust"], "comparisons": {"Systems": "垃圾回收并发与简单部署区别于 C 手动内存和 Rust 所有权", "General Purpose": "精简语法及编译后二进制区别于 Java/C# 运行环境", "Web": "原生 HTTP 支持和 goroutine 适合并发服务器"}, "technologies": {"Gin": "提供 HTTP 路由和中间件", "Kubernetes": "主要用 Go 编写的容器编排系统", "Docker Engine": "大量使用 Go 编写的容器引擎"}}, "Rust": {"description": "通过所有权和借用，在无需垃圾回收的情况下保障安全代码内存安全的编译语言。", "strengths": ["内存安全", "原生性能", "强并发检查"], "weaknesses": ["所有权学习门槛较高", "部分项目编译较慢", "类型复杂"], "comparisons": {"Systems": "编译期所有权检查且无需垃圾回收，区别于 C、C++ 和 Go", "General Purpose": "提供原生安全保障而非托管垃圾回收", "Web": "后端服务具备原生性能和内存安全，但所有权比 Go 更复杂"}, "technologies": {"Cargo": "构建 Rust 项目和管理 crate", "Tokio": "支持异步 Rust I/O", "Axum": "使用 Rust 和 Tokio 构建 HTTP 服务", "Tauri": "使用 Rust 构建桌面应用后端"}}, "C": {"description": "一种具有直接内存访问能力和精简核心的过程式编译语言。", "strengths": ["底层控制", "跨硬件可移植性", "运行时要求低"], "weaknesses": ["手动内存管理", "未定义行为", "高级抽象有限"], "comparisons": {"Systems": "精简过程式核心及直接内存控制，区别于 C++ 的抽象和 Rust 的所有权检查", "General Purpose": "与 Java 或 C# 不同，C 提供手动内存管理与底层数据操作，不要求托管运行时。"}, "technologies": {"Linux kernel": "主要使用 C 编写并支持部分 Rust 的操作系统内核", "SQLite": "使用 C 实现的嵌入式关系数据库", "CPython": "主要使用 C 编写的 Python 参考实现"}}, "C++": {"description": "结合底层控制、类、模板及泛型编程的多范式编译语言。", "strengths": ["原生性能", "灵活抽象", "庞大的系统和游戏生态"], "weaknesses": ["语言及构建复杂", "内存安全风险", "未定义行为"], "comparisons": {"Systems": "相比 C 增加模板和面向对象抽象，同时保留原生控制；强制内存安全保障少于 Rust", "General Purpose": "原生性能及泛型模板，但比托管语言复杂"}, "technologies": {"Unreal Engine": "使用 C++ 开发游戏和引擎", "Qt": "跨平台 C++ 应用工具包", "OpenCV": "C++ 核心及其他语言绑定的计算机视觉库"}}, "Objective-C": {"description": "基于 C、支持动态对象消息的语言，曾是苹果开发的核心语言。", "strengths": ["C 互操作", "成熟苹果 API", "动态运行时"], "weaknesses": ["消息语法冗长", "现代安全性和易用性不如 Swift", "多用于旧系统"], "comparisons": {"Mobile": "相比 Swift 的现代类型安全，更强调动态消息分派和 C 兼容，常用于旧苹果代码", "General Purpose": "在 C 基础上加入动态消息派发与对象模型，不同于 C++ 以静态派发为主的模型。"}, "technologies": {"Foundation": "Objective-C 可使用的苹果核心应用 API", "UIKit": "Objective-C 应用使用的苹果 UI 工具包"}}, "Haskell": {"description": "默认采用惰性求值的静态类型纯函数式语言。", "strengths": ["强类型推断", "纯函数", "强大抽象"], "weaknesses": ["学习曲线较陡", "惰性求值可能使性能分析复杂", "主流生态较小"], "comparisons": {"Functional Programming": "纯函数和默认惰性求值区别于采用立即求值、多范式的 F# 和 Scala", "General Purpose": "采用纯函数式编程、惰性求值与静态类型，不同于 C 或 Java 常见的命令式风格。"}, "technologies": {"GHC": "编译 Haskell 程序", "Cabal": "构建和管理 Haskell 包", "Yesod": "使用 Haskell 类型系统进行 Web 开发"}}, "Elixir": {"description": "运行于 Erlang BEAM 虚拟机的动态函数式语言。", "strengths": ["轻量进程", "容错 OTP 生态", "富有表达力的语法"], "weaknesses": ["不擅长 CPU 密集数值计算", "动态类型", "生态较小"], "comparisons": {"Functional Programming": "具有类似 Ruby 的语法及 BEAM 函数式并发，不同于静态类型 Haskell 或 F#", "Web": "Phoenix 使用 BEAM 进程支持实时连接，不同于典型请求线程模型", "General Purpose": "在 BEAM 上采用轻量隔离进程和容错监督机制，而非传统共享内存线程。"}, "technologies": {"Phoenix": "构建 Elixir Web 应用和实时通道", "Ecto": "提供数据库查询及变更集", "Mix": "管理 Elixir 项目和依赖"}}, "Erlang": {"description": "面向并发、分布式和容错系统的动态函数式语言。", "strengths": ["轻量隔离进程", "监督机制", "弹性消息传递"], "weaknesses": ["语法不熟悉", "数值性能有限", "通用应用生态较窄"], "comparisons": {"Functional Programming": "围绕消息传递与容错设计，而非 Haskell 的纯类型驱动计算", "General Purpose": "围绕并发进程、消息传递及容错设计，与传统面向对象应用语言不同。"}, "technologies": {"BEAM": "运行 Erlang 和 Elixir 代码", "OTP": "提供监督及分布式应用模式", "Cowboy": "提供 Erlang HTTP 服务"}}, "F#": {"description": "基于 .NET、以函数式为主的静态类型语言，也支持面向对象。", "strengths": ["类型推断", "可辨识联合", ".NET 互操作"], "weaknesses": ["社区小于 C#", "函数式学习曲线", "F# 专属示例较少"], "comparisons": {"Functional Programming": "以函数式为主的 .NET 开发，区别于 Scala 的 JVM 和 Haskell 的纯函数模型", "General Purpose": "具备类型推断、模式匹配和 .NET 互操作"}, "technologies": {".NET": "与其他 .NET 语言共同运行", "Giraffe": "基于 ASP.NET Core 的函数式 Web 开发", "Fable": "将 F# 编译为 JavaScript 等支持的目标"}}, "Scala": {"description": "主要运行在 JVM 上、结合面向对象及函数式编程的静态类型语言。", "strengths": ["富有表达力的类型", "Java 互操作", "函数式抽象"], "weaknesses": ["类型系统复杂", "编译开销", "学习曲线"], "comparisons": {"Functional Programming": "结合 JVM 上的 OOP 与函数式，区别于 Haskell 的纯函数和 F# 的 .NET 定位", "Scientific / Data": "基于 JVM 的分布式数据处理区别于 Python 交互式数据生态", "General Purpose": "相比传统 Java，函数式类型更具表达力，但增加复杂度"}, "technologies": {"Apache Spark": "核心实现使用 Scala，也提供其他语言 API", "Play": "构建 Scala 和 Java Web 应用", "sbt": "管理 Scala 构建和依赖"}}, "Lua": {"description": "一种轻量动态语言，常嵌入大型应用中。", "strengths": ["占用资源少", "易于嵌入", "灵活的 table"], "weaknesses": ["标准库较小", "动态类型", "独立应用工具较少"], "comparisons": {"Scripting": "专为嵌入宿主软件而设计，不同于 Python 更广泛的独立应用生态", "General Purpose": "一种小巧可嵌入的语言，以 table 为核心抽象，不同于 Java 等较大型的独立生态。"}, "technologies": {"LuaJIT": "Lua 的即时编译实现", "LÖVE": "使用 Lua 构建 2D 游戏", "OpenResty": "在基于 Nginx 的服务器平台嵌入 LuaJIT 脚本"}}, "Perl": {"description": "一种动态语言，历史上广泛用于文本处理、自动化和系统管理。", "strengths": ["强大文本处理", "正则支持", "成熟 CPAN 模块"], "weaknesses": ["语法可能难读", "隐式行为", "现代应用生态较小"], "comparisons": {"Scripting": "相比 Python 较统一的语法，内置文本处理及正则表达式用法丰富", "General Purpose": "强调灵活的文本处理与简洁表达式，不同于 Java 较显式的类导向风格。"}, "technologies": {"CPAN": "分发 Perl 模块", "Mojolicious": "构建 Perl Web 服务", "DBI": "Perl 标准数据库访问接口"}}, "Bash": {"description": "一种 Unix Shell 和脚本语言，用于执行命令和组合进程。", "strengths": ["管道", "直接使用命令行工具", "类 Unix 系统广泛支持"], "weaknesses": ["引号处理陷阱", "结构化数据处理较弱", "复杂脚本难维护"], "comparisons": {"Scripting": "直接组合外部命令及文本管道，不同于 Python 通用对象模型"}, "technologies": {"Shell scripts": "自动化命令、构建和服务器管理", "BATS": "通过 Bash 测试用例测试 Shell 脚本", "Bash completion": "提供可编程命令补全"}}, "PowerShell": {"description": "基于 .NET、围绕对象和自动化设计的 Shell 及脚本语言。", "strengths": ["对象管道", "管理工具", "现代 PowerShell 跨平台"], "weaknesses": ["部分任务语法冗长", "不同操作系统生态存在差异", "启动开销"], "comparisons": {"Scripting": "通过管道传递结构化对象，而 Bash 通常传递文本流"}, "technologies": {"PowerShell modules": "打包可复用的自动化命令", "Pester": "测试 PowerShell 脚本和模块", "Desired State Configuration": "描述与管理目标系统配置"}}, "R": {"description": "面向统计和数据分析的语言及环境。", "strengths": ["统计方法", "可视化", "丰富研究软件包"], "weaknesses": ["通用应用较少", "工作流可能占用大量内存", "部分语法不常规"], "comparisons": {"Scientific / Data": "统计优先的工作流与绘图，不同于 Python 更广泛的软件及 AI 用途"}, "technologies": {"ggplot2": "构建统计图形", "dplyr": "提供数据操作函数", "Shiny": "构建交互式数据应用"}}, "Julia": {"description": "采用 JIT 编译和多重分派、面向科学技术计算的动态语言。", "strengths": ["数值计算性能潜力高", "数学代码表达力强", "可组合的分派"], "weaknesses": ["编译延迟", "生态较小", "性能取决于类型稳定性"], "comparisons": {"Scientific / Data": "JIT 编译数值代码和多重分派，不同于 Python 对原生数值库的依赖", "General Purpose": "采用多重派发并针对具体类型特化编译，结合动态语法与数值性能目标。"}, "technologies": {"JuMP": "建立数学优化模型", "DataFrames.jl": "操作表格数据", "DifferentialEquations.jl": "求解微分方程"}}, "MATLAB": {"description": "面向矩阵的编程语言和商业技术计算环境。", "strengths": ["集成数值工具", "可视化", "工程工具箱"], "weaknesses": ["许多部署需要许可费用", "专有环境", "通用软件用途较少"], "comparisons": {"Scientific / Data": "集成商业工程工具箱及矩阵优先工作流，不同于开源 Python 或 Julia"}, "technologies": {"Simulink": "与 MATLAB 集成进行仿真和基于模型的工程开发", "Signal Processing Toolbox": "提供信号处理函数", "MATLAB App Designer": "构建交互式 MATLAB 应用"}}, "Fortran": {"description": "为数值及科学计算开发的编译语言。", "strengths": ["高效数组和数值运算", "成熟 HPC 库", "编译器优化"], "weaknesses": ["通用生态较少", "旧代码可能难以现代化", "现代应用库较少"], "comparisons": {"Scientific / Data": "编译式数值数组和成熟 HPC 代码，不同于 Python 的高级工作流", "General Purpose": "一种编译型通用语言，尤其擅长数值数组计算，不同于以 Web 或 UI 应用为中心的语言。"}, "technologies": {"LAPACK": "核心线性代数例程最初使用 Fortran 编写", "BLAS": "具有 Fortran 实现的标准基础线性代数例程", "Fortran Package Manager": "构建 Fortran 项目和管理软件包"}}, "COBOL": {"description": "面向业务、注重易读的记录处理和商业应用的语言。", "strengths": ["十进制运算", "成熟交易系统", "长期运行的大型机代码"], "weaknesses": ["语法冗长", "现代人才较少", "现代应用生态有限"], "comparisons": {"Enterprise / Legacy": "面向记录的业务处理和十进制运算，不同于 Java 的通用企业生态"}, "technologies": {"GnuCOBOL": "编译 COBOL 应用", "IBM CICS": "运行包括 COBOL 应用在内的企业交易", "IBM Enterprise COBOL": "为 IBM 大型机环境编译 COBOL"}}, "ABAP": {"description": "面向 SAP 环境中业务应用的语言。", "strengths": ["集成 SAP 业务数据和流程", "领域专用企业工具"], "weaknesses": ["强依赖 SAP 平台", "SAP 之外用途有限", "平台专属开发约定"], "comparisons": {"Enterprise / Legacy": "直接集成 SAP 生态，不同于通用 Java 或 COBOL 大型机负载"}, "technologies": {"ABAP Platform": "运行 ABAP 业务应用", "ABAP RESTful Application Programming Model": "构建面向服务的 SAP 应用", "ABAP Unit": "测试 ABAP 代码"}}, "Ada": {"description": "面向可靠、大型及安全关键系统的静态类型编译语言。", "strengths": ["强类型", "范围约束", "内置任务机制及安全导向特性"], "weaknesses": ["生态较小", "代码冗长", "专用工具和专业知识"], "comparisons": {"Enterprise / Legacy": "强调安全关键可靠性与显式约束，而非业务记录处理", "Systems": "强类型和范围检查及任务机制，不同于 C 的少量运行时检查", "General Purpose": "比许多通用应用语言更强调强类型、契约与可靠性。"}, "technologies": {"GNAT": "编译 Ada 程序", "SPARK": "支持基于 Ada 程序的形式化验证", "Ravenscar profile": "限制 Ada 任务机制以便分析实时系统"}}, "Pascal": {"description": "最初用于教学及规范化编程的结构化静态类型语言，具有面向对象的方言。", "strengths": ["结构化语法易读", "强类型", "现代方言支持原生开发"], "weaknesses": ["现代生态较小", "方言分散", "当代主流框架较少"], "comparisons": {"Enterprise / Legacy": "具有结构化教学背景及旧桌面代码，不同于 COBOL 的业务记录", "General Purpose": "易读结构化语法和成熟 Object Pascal 方言，相比 Java 生态较小", "Systems": "部分 Pascal 实现支持原生编译及底层访问，同时比 C 更强调结构化编程。"}, "technologies": {"Free Pascal": "编译 Pascal 和 Object Pascal 方言", "Delphi": "使用 Object Pascal 开发应用", "Lazarus": "支持跨平台 Free Pascal GUI 开发"}}};
+    const zhAreas = {"All": "全部", "General Purpose": "通用编程", "Web": "Web 开发", "Mobile": "移动开发", "Systems": "系统编程", "Functional Programming": "函数式编程", "Scripting": "脚本与自动化", "Scientific / Data": "科学计算 / 数据", "Enterprise / Legacy": "企业 / 传统系统"};
+    const zhDescriptions = {"All": "探索世界上的编程语言。本学习目录目前收录 32 种代表性语言，并非历史上所有语言。每种语言可以属于多个领域。", "General Purpose": "为解决多种不同问题而设计的语言，不局限于单一任务或平台。", "Web": "用于构建网站、网页界面、API 和 Web 服务器的语言。有些运行在浏览器中，有些运行在服务器端。", "Mobile": "常用于开发手机和平板应用的语言，可通过平台原生方式或跨平台框架开发。", "Systems": "常用于操作系统、底层软件、基础设施及性能敏感服务的语言，强调资源控制与效率。", "Functional Programming": "强调函数、不可变数据和表达式的语言。有些要求纯函数，有些结合函数式和面向对象。这是编程范式，而非行业。", "Scripting": "常用于自动化、命令执行、文本处理以及连接现有工具的语言，通常可快速执行或只需少量配置。", "Scientific / Data": "用于统计、数值计算、仿真、数据分析和机器学习的语言。", "Enterprise / Legacy": "与成熟业务系统或长期运行的专用系统相关的语言，包括企业应用和安全关键软件。传统系统并不意味着过时。"};
+    const zhTypes = {"Application model": "应用模型", "Application platform": "应用平台", "Application toolkit": "应用工具包", "Application type": "应用类型", "Async runtime library": "异步运行库", "Automation library": "自动化库", "Backend framework": "后端框架", "Build / package tool": "构建 / 包管理工具", "Build tool": "构建工具", "CMS": "内容管理系统", "Compiler": "编译器", "Computer vision library": "计算机视觉库", "Concurrency profile": "并发规范", "Configuration tooling": "配置工具", "Data library": "数据处理库", "Data processing engine": "数据处理引擎", "Database engine": "数据库引擎", "Database interface": "数据库接口", "Dependency tool": "依赖管理工具", "Development platform": "开发平台", "Extension mechanism": "扩展机制", "Framework": "框架", "Game engine": "游戏引擎", "Game framework": "游戏框架", "HTTP client library": "HTTP 客户端库", "HTTP server": "HTTP 服务器", "IDE / toolkit": "IDE / 工具包", "Infrastructure software": "基础设施软件", "Language implementation": "语言实现", "Language subset / tooling": "语言子集 / 工具", "Library": "库", "ML library": "机器学习库", "Modeling platform": "建模平台", "Numerical library": "数值计算库", "Numerical library interface": "数值库接口", "ORM": "对象关系映射（ORM）", "Operating system kernel": "操作系统内核", "Optimization library": "优化计算库", "Package ecosystem": "软件包生态", "Package manager": "包管理器", "Platform / libraries": "平台 / 库", "Runtime": "运行时", "SDK": "软件开发工具包（SDK）", "Shell tooling": "Shell 工具", "State management library": "状态管理库", "Testing framework": "测试框架", "Tooling": "工具", "Transaction platform": "事务平台", "UI framework": "UI 框架", "UI framework / SDK": "UI 框架 / SDK", "UI library": "UI 库", "UI tool": "UI 工具", "UI toolkit": "UI 工具包", "Virtual machine": "虚拟机", "Visualization library": "可视化库", "Web framework": "Web 框架", "Web platform": "Web 平台"};
+    const zhUI = {"Language": "编程语言", "Areas": "领域", "Explore programming languages by area, compare their differences, and discover the technologies connected to each language.": "按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。", "Each summary highlights a difference within the selected area. Select a language to explore it.": "每段摘要突出该语言在当前领域的差异。点击语言查看详情。", "Programming language": "编程语言", "Description": "描述", "Strengths": "优势", "Weaknesses": "劣势", "Related technologies": "相关技术", "Related technologies include tools, runtimes, frameworks, libraries and software built with or supporting this language. These are representative examples, not a complete ecosystem.": "相关技术包括使用或支持该语言的工具、运行时、框架、库及软件。此处为代表性示例，并非完整生态。", "Close dialog": "关闭弹窗", "Filter languages": "筛选编程语言", "Language Learning Map": "编程语言学习地图"};
+    let locale = "en";
+    try { if(localStorage.getItem("language-map-locale")==="zh-CN") locale="zh-CN"; } catch(e) {}
+    const tr = (text, map=zhUI) => locale==="zh-CN" ? (map[text] ?? text) : text;
+    const content = lang => locale==="zh-CN" ? zhData[lang.name] : lang;
+    let activeFilter = "All";
+    const byId = id => document.getElementById(id);
+    const filterRow = byId("filterRow"), languageGrid = byId("languageGrid"), resultCount = byId("resultCount"), legend = byId("legend");
+    const dialog = byId("detailDialog"), dialogContent = byId("dialogContent");
+    let lastLanguageButton = null;
+    function el(tag, cls, text) {
+      const node=document.createElement(tag);
+      if(cls) node.className=cls;
+      if(text!==undefined) node.textContent=text;
+      return node;
+    }
+    function button(cls, text, action) {
+      const b=el("button",cls,text); b.type="button"; b.addEventListener("click",action); return b;
+    }
+    function renderFilters() {
+      filterRow.replaceChildren();
+      filterOptions.forEach(option=>{
+        const b=button("filter-btn"+(activeFilter===option?" active":""),tr(option,zhAreas),()=>{
+          activeFilter=option;
+          for(const item of filterRow.children){const selected=item.dataset.area===option;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));}
+          renderLanguages();
+        });
+        b.dataset.area=option; b.setAttribute("aria-pressed",String(activeFilter===option)); filterRow.append(b);
+      });
+    }
+    function renderLegend() {
+      legend.replaceChildren();
+      Object.entries(areaColors).forEach(([area,color])=>{
+        const item=el("div","legend-item"),dot=el("span","legend-dot");dot.style.background=color.dot;
+        item.append(dot,el("span","",tr(area,zhAreas)));legend.append(item);
+      });
+    }
+    function areaTags(lang,highlight=false){
+      const tags=el("span","language-tags");
+      Object.keys(lang.comparisons).forEach(area=>{
+        const tag=el("span","area-tag"+(highlight&&area===activeFilter?" selected":""),tr(area,zhAreas));
+        tag.style.setProperty("--tag-accent",areaColors[area].dot);tags.append(tag);
+      });
+      return tags;
+    }
+    function renderLanguages() {
+      const all=activeFilter==="All";
+      const filtered=all?languages:languages.filter(l=>Object.hasOwn(l.comparisons,activeFilter));
+      byId("areaTitle").textContent=tr(activeFilter,zhAreas);
+      byId("areaDescription").textContent=locale==="zh-CN"?zhDescriptions[activeFilter]:areaDescriptions[activeFilter];
+      byId("areaExplanation").style.setProperty("--area-accent",areaColors[activeFilter]?.dot||"#60a5fa");
+      byId("comparisonHint").hidden=all;
+      resultCount.textContent=locale==="zh-CN"?`${filtered.length} 种语言${all?"":" · "+tr(activeFilter,zhAreas)} · 标签代表适用领域`:all?`${filtered.length} languages · Tags indicate applicable areas`:`${filtered.length} languages in ${activeFilter} · Tags indicate applicable areas`;
+      languageGrid.classList.toggle("comparing",!all); languageGrid.replaceChildren();
+      filtered.forEach(lang=>{
+        const b=button("language-btn",undefined,()=>{lastLanguageButton=b;showLanguage(lang);});
+        b.style.background=areaColors[lang.area].bg;
+        b.append(el("span","language-name",lang.name),areaTags(lang,true));
+        if(!all)b.append(el("span","language-comparison",content(lang).comparisons[activeFilter]));
+        b.setAttribute("aria-haspopup","dialog");languageGrid.append(b);
+      });
+    }
+    function header(title,subtitle,kicker){
+      const h=el("div","dialog-header"),left=el("div"),name=el("h2","",title);name.id="detailTitle";
+      left.append(el("div","dialog-kicker",kicker),name,el("div","dialog-subtitle",subtitle));
+      const close=button("close-btn","×",()=>dialog.close());close.setAttribute("aria-label",tr("Close dialog"));
+      h.append(left,close);return h;
+    }
+    function section(n,title){const s=el("section","detail-section");s.append(el("div","section-number",n),el("h3","",tr(title)));return s;}
+    function bulletList(items){const ul=el("ul");items.forEach(x=>ul.append(el("li","",x)));return ul;}
+    function showLanguage(lang,focusTech){
+      dialogContent.replaceChildren(header(lang.name,Object.keys(lang.comparisons).map(a=>tr(a,zhAreas)).join(" · "),tr("Programming language")));
+      dialogContent.querySelector(".dialog-subtitle").replaceChildren(areaTags(lang,true));
+      const grid=el("div","detail-grid");
+      const desc=section("01","Description"), strengths=section("02","Strengths"), weak=section("03","Weaknesses"), tech=section("04","Related technologies");
+      desc.append(el("p","",content(lang).description)); strengths.append(bulletList(content(lang).strengths)); weak.append(bulletList(content(lang).weaknesses));
+      const stack=el("div","tech-stack");
+      lang.technologies.forEach(t=>{const b=button("tech-btn",undefined,()=>showTechnology(lang,t));b.append(el("strong","",t.name),el("small","",tr(t.type,zhTypes)));stack.append(b);});
+      tech.append(stack);grid.append(desc,strengths,weak,tech);dialogContent.append(grid,el("p","dialog-note",tr("Related technologies include tools, runtimes, frameworks, libraries and software built with or supporting this language. These are representative examples, not a complete ecosystem.")));
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
+      if(focusTech){const b=[...stack.children].find(x=>x.firstChild.textContent===focusTech);b?.focus();}else dialogContent.querySelector(".close-btn").focus();
+    }
+    function showTechnology(lang,t){
+      dialogContent.replaceChildren(button("back-btn",(locale==="zh-CN"?"← 返回 ":"← Back to ")+lang.name,()=>showLanguage(lang,t.name)),header(t.name,(locale==="zh-CN"?"相关语言：":"Related to ")+lang.name,tr(t.type,zhTypes)));
+      dialogContent.append(el("p","tech-detail",locale==="zh-CN"?zhData[lang.name].technologies[t.name]:t.description));dialog.scrollTop=0;dialogContent.querySelector(".back-btn").focus();
+    }
+    dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+    dialog.addEventListener("close",()=>lastLanguageButton?.focus());
+    function renderLocale(){
+      document.documentElement.lang=locale;
+      document.title=tr("Language Learning Map");
+      document.querySelector(".title").textContent=tr("Language");
+      document.querySelector(".subtitle").textContent=tr("Explore programming languages by area, compare their differences, and discover the technologies connected to each language.");
+      document.querySelector(".section-title").textContent=tr("Areas");
+      byId("comparisonHint").textContent=tr("Each summary highlights a difference within the selected area. Select a language to explore it.");
+      filterRow.setAttribute("aria-label",tr("Filter languages"));
+      document.querySelector(".locale-control").setAttribute("aria-label",locale==="zh-CN"?"显示语言":"Display language");
+      byId("localeEn").setAttribute("aria-pressed",String(locale==="en"));
+      byId("localeZh").setAttribute("aria-pressed",String(locale==="zh-CN"));
+      renderFilters();renderLegend();renderLanguages();
+    }
+    function setLocale(value){locale=value;try{localStorage.setItem("language-map-locale",value);}catch(e){} renderLocale();}
+    byId("localeEn").addEventListener("click",()=>setLocale("en"));
+    byId("localeZh").addEventListener("click",()=>setLocale("zh-CN"));
+    renderLocale();
+  </script>
+</body>
+</html>
