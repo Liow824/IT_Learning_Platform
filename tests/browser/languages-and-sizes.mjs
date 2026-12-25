@@ -52,6 +52,11 @@ for (const width of [360, 390, 768, 1024, 1280]) {
   });
 }
 
+test("scrollbars and form controls are dark like the rest", async () => {
+  await open("#map");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
+});
+
 // ---- When only the HTML file was copied ----
 
 test("without the map folder the older pages still work and say what is missing", async () => {
