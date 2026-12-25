@@ -57,7 +57,6 @@ test("answers survive a reload and a change of language, and can be cleared", as
   await open("#start");
   await page.fill("#starter-idea", "<b>shop</b>");
   await page.selectOption("#starter-system", "mac");
-  await page.waitForTimeout(200);   // a reload in the same instant can overtake the browser writing localStorage
   await page.reload();
   assert.equal(await page.inputValue("#starter-idea"), "<b>shop</b>");
   await page.click("#localeEn");
