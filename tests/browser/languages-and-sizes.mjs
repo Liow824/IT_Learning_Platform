@@ -34,7 +34,7 @@ test("English pages contain no Chinese", async () => {
   }
 });
 
-for (const width of [360, 390, 768, 1024, 1280]) {
+for (const width of [320, 390, 768, 1024, 1280]) {
   test(`nothing runs off the side at ${width} pixels`, async () => {
     await open("#map", {width, height: 800});
     for (const locale of ["zh-CN", "en"]) {
