@@ -27,7 +27,7 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 
 Every view has its own address: `#map`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
 
-A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). A complete card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. Cards marked as outlines only have their options and connections so far; [TODO.md](TODO.md) lists what comes next.
+A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). Each card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. It also lists its sources and the day it was compared with them.
 
 ## Changing the map
 
@@ -42,7 +42,7 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/board.js`, `journey.js`, `lines.js` | The map, the drawing of a route, and the lines on both |
 | `map/card.js`, `pages.js`, `map.css` | The concept card, the pages and their look |
 
-To complete a card, give its concept a `detail` and give each option of a choice `pick`, `avoid` and `cost`, in both languages. `authentication` in `concepts-backend.js` is a good example. Only list sources you opened, and set `checked` to the day you compared the card with them. A concept's `id` is part of its address, so it never changes.
+To add a concept, copy a similar one, such as `authentication` in `concepts-backend.js`, fill in every part in both languages, and connect it to at least two others in `links.js`. Only list sources you opened, and set `checked` to the day you compared the card with them. A concept's `id` is part of its address, so it never changes.
 
 The checks need [Node.js](https://nodejs.org/) and, once, `npm install`:
 
