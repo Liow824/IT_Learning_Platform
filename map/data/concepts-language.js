@@ -84,7 +84,7 @@ mapConcepts.push(
         {title: "Android: Kotlin-first", url: "https://developer.android.com/kotlin/first"},
         {title: "Swift: About Swift", url: "https://www.swift.org/about"},
         {title: "Rust: Why Rust?", url: "https://www.rust-lang.org/"},
-        {title: "Stack Overflow Developer Survey 2025", url: "https://survey.stackoverflow.co/2025/technology"}
+        {title: "Stack Overflow Developer Survey 2026", url: "https://survey.stackoverflow.co/2026/technology/data"}
       ],
       checked: "2026-12-25"
     }

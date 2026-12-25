@@ -70,7 +70,7 @@ mapConcepts.push(
         {title: "Vue: Introduction", url: "https://vuejs.org/guide/introduction.html"},
         {title: "Angular: Overview", url: "https://angular.dev/overview"},
         {title: "Svelte: Overview", url: "https://svelte.dev/docs/introduction"},
-        {title: "Stack Overflow Developer Survey 2025", url: "https://survey.stackoverflow.co/2025/technology/"}
+        {title: "Stack Overflow Developer Survey 2026", url: "https://survey.stackoverflow.co/2026/technology/data"}
       ],
       checked: "2026-12-25"
     }
@@ -296,7 +296,7 @@ mapConcepts.push(
         what: {en: "The same idea, built on Svelte.", zh: "同样的做法，建立在 Svelte 上。"},
         pick: {en: "The team writes Svelte and likes short code.", zh: "团队写的是 Svelte，喜欢短一点的代码。"},
         avoid: {en: "You rely on libraries that only exist for React.", zh: "很依赖只有 React 才有的库。"},
-        cost: {en: "Fewer people use it, so there are fewer examples.", zh: "用的人比较少，可以参考的例子也少。"}
+        cost: {en: "Far fewer people use it than Next.js, so there are fewer examples.", zh: "用的人比 Next.js 少很多，可以参考的例子也少。"}
       },
       {
         name: {en: "Ruby on Rails or Laravel", zh: "Ruby on Rails 或 Laravel"},
@@ -335,7 +335,7 @@ mapConcepts.push(
         {title: "SvelteKit: Introduction", url: "https://svelte.dev/docs/kit/introduction"},
         {title: "Ruby on Rails: Getting started", url: "https://guides.rubyonrails.org/getting_started.html"},
         {title: "Laravel: Installation", url: "https://laravel.com/framework/docs/installation"},
-        {title: "Stack Overflow Developer Survey 2025", url: "https://survey.stackoverflow.co/2025/technology"}
+        {title: "Stack Overflow Developer Survey 2026", url: "https://survey.stackoverflow.co/2026/technology/data"}
       ],
       checked: "2026-12-25"
     }
