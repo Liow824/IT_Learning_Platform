@@ -47,6 +47,17 @@ const ProjectPrompt = (() => {
     .map(m => ({...m, features: m.features.filter(id => answers.features.includes(id))}))
     .filter(m => m.features.length);
 
+  // The answers after choosing a combination. Only the main choices change; features and smaller parts stay.
+  function withCombo(answers, combo) {
+    const main = approaches.find(a => a.id === combo.approach).choices.main.map(([id]) => id);
+    const others = Object.entries(answers.picks).filter(([id]) => !main.includes(id));
+    return {...answers, approach: combo.approach, picks: {...Object.fromEntries(others), ...combo.picks}};
+  }
+  const isCombo = (answers, combo) => {
+    const main = a => JSON.stringify(choicesOf(a).filter(c => c.layer === "main").map(c => [c.id, c.value]));
+    return answers.approach === combo.approach && main(answers) === main(withCombo(answers, combo));
+  };
+
   const lines = value => value.split("\n").map(line => line.trim()).filter(Boolean);
   const numbered = list => list.map((line, i) => `${i + 1}. ${line}`);
   const bullets = list => list.map(line => `- ${line}`);
@@ -109,5 +120,5 @@ const ProjectPrompt = (() => {
     return `${text("continueText")}\n\n${write([...sections(answers, locale).slice(0, -1), [text("summary"), [text("summaryText")]]])}`;
   }
 
-  return {choicesOf, clashesOf, misfitsOf, howOf, optionOf, first, next};
+  return {choicesOf, clashesOf, misfitsOf, howOf, withCombo, isCombo, optionOf, first, next};
 })();

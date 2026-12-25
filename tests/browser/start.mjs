@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import {hash, open, page, title, visiblePage} from "./open-page.mjs";
 
 const prompt = () => page.locator(".starter-preview pre").innerText();
+const showApproaches = async () => {
+  const own = page.locator(".starter-more", {has: page.locator(".starter-approach")});
+  if (await own.getAttribute("open") === null) await own.locator("> summary").click();
+};
 const choice = id => page.locator(`.starter-choice[data-choice="${id}"]`);
 
 test("the map leads to a new project, and the prompt follows every answer", async () => {
@@ -55,6 +59,7 @@ test("two choices that do not go together are pointed out and can be solved", as
 
 test("answers survive a reload and a change of language, and can be cleared", async () => {
   await open("#start");
+  await page.reload();   // from here on without the test's own script, see open-page.mjs
   await page.fill("#starter-idea", "<b>shop</b>");
   await page.selectOption("#starter-system", "mac");
   await page.reload();
@@ -80,8 +85,7 @@ test("copying puts the whole prompt on the clipboard", async () => {
   await open("#start");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.click(".starter-preview .main-btn");
-  await page.waitForFunction(() => document.querySelector(".starter-said").textContent);   // the browser copies in its own time
-  assert.equal(await page.locator(".starter-said").innerText(), "复制好了。");
+  await page.locator(".starter-said", {hasText: "复制好了。"}).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator(".starter-preview pre").textContent());
 });
 
@@ -104,6 +108,7 @@ test("every approach of every kind can be chosen, and the prompt follows", async
   const seen = new Set();
   for (const tab of await page.locator(".starter-form .starter-kinds .tab").all()) {
     await tab.click();
+    await showApproaches();
     const count = await page.locator(".starter-approach").count();
     assert.ok(count >= 2);
     for (let i = 0; i < count; i++) {
@@ -118,11 +123,45 @@ test("every approach of every kind can be chosen, and the prompt follows", async
   assert.equal(seen.size, 14);
 });
 
+test("one press on a combination chooses the whole set", async () => {
+  await open("#start");
+  const combos = page.locator(".starter-combo-pick"), chosen = page.locator(".starter-combo-pick[aria-pressed=true]");
+  assert.ok((await chosen.innerText()).includes("Next.js + PostgreSQL"));
+  await combos.filter({hasText: "React + FastAPI"}).click();
+  assert.equal(await chosen.count(), 1);
+  assert.ok(await page.evaluate(() => document.activeElement.innerText.includes("React + FastAPI")));
+  const text = await prompt();
+  assert.ok(text.includes("方案：前后端分离。") && text.includes("后端框架：FastAPI"));
+  // A main option of one's own is no longer this combination, and pressing it again restores it.
+  await choice("backend-framework").locator("summary").click();
+  await choice("backend-framework").locator('input[value="Django"]').check();
+  assert.equal(await chosen.count(), 0);
+  await combos.filter({hasText: "React + FastAPI"}).click();
+  assert.ok((await prompt()).includes("后端框架：FastAPI"));
+});
+
+test("every combination can be chosen and links to its source", async () => {
+  await open("#start");
+  for (const tab of await page.locator(".starter-form .starter-kinds .tab").all()) {
+    await tab.click();
+    const count = await page.locator(".starter-combo").count();
+    assert.ok(count >= 3);
+    for (let i = 0; i < count; i++) {
+      const combo = page.locator(".starter-combo").nth(i);
+      await combo.locator("button").click();
+      assert.equal(await combo.locator("button").getAttribute("aria-pressed"), "true");
+      assert.match(await combo.locator("a").getAttribute("href"), /^https:/);
+      assert.equal(await page.locator(".starter-warning").count(), 0);
+    }
+  }
+});
+
 test("the ticked features follow the kind of project until they are changed", async () => {
   await open("#start");
   const login = page.locator('.starter-check input[value="login"]');
   const choose = async (kind, approach) => {
     await page.locator(".starter-form .starter-kinds .tab").nth(kind).click();
+    await showApproaches();
     await page.locator(".starter-approach").nth(approach).click();
   };
   assert.ok(await login.isChecked());
@@ -136,6 +175,7 @@ test("the ticked features follow the kind of project until they are changed", as
 test("a feature the approach cannot do is pointed out, with an approach that can", async () => {
   await open("#start");
   await page.locator(".starter-form .starter-kinds .tab").nth(1).click();
+  await showApproaches();
   await page.locator(".starter-approach").first().click();
   await page.check('.starter-check input[value="login"]');
   assert.ok((await page.locator(".starter-warning").innerText()).includes("登录"));

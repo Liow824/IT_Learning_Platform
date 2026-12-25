@@ -54,9 +54,9 @@ const mapDemo = {
       text: {en: "This decides how simply the AI explains things, and which commands it gives you.", zh: "AI 会照你的程度来解释，也会给你适合这台电脑的指令。"}
     },
     {
-      page: "start", show: [".starter-form .starter-kinds", ".starter-approach[aria-pressed=true]"],
-      name: {en: "Choose an approach", zh: "选一个方案"},
-      text: {en: "First the kind of project, then one of its approaches. Compare “Good when” with “The price”. One person building only a website fits “One full-stack app”.", zh: "先选项目种类，再选一个方案。比较“适合”和“代价”就好。一个人做、只做网站，选“全栈一体”刚好。"}
+      page: "start", show: [".starter-form .starter-kinds", ".starter-combo:has([aria-pressed=true])"],
+      name: {en: "Choose a combination", zh: "选一个组合"},
+      text: {en: "First the kind of project, then a ready-made combination of tools. Compare “Good when” with “The price”. The shop is a website built by one person, so it takes the first suggestion.", zh: "先选项目种类，再选一个配好的组合。比较“适合”和“代价”就好。网店是一个人做的网站，用第一个建议就可以。"}
     },
     {
       page: "start", show: ['.starter-choice[data-choice="hosting"]'], open: "hosting",

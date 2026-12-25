@@ -259,6 +259,16 @@
 .starter-approach:hover {border-color:#60a5fa; background:var(--chip);}
 .starter-approach[aria-pressed=true] {border-color:#60a5fa; background:var(--chip-hover); box-shadow:0 0 0 1px #60a5fa;}
 .starter-approach strong {font-size:1.05rem;}
+.starter h3 {margin:0; font-size:1rem;}
+.starter h3 + .starter-note {margin-top:4px;}
+.starter-combo {border:1px solid var(--chip-line); border-radius:14px; background:var(--panel);}
+.starter-combo:has([aria-pressed=true]) {border-color:#60a5fa; background:var(--chip-hover); box-shadow:0 0 0 1px #60a5fa;}
+.starter-combo-pick {display:grid; gap:6px; width:100%; padding:15px 17px 6px; border:0; border-radius:14px 14px 0 0; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+.starter-combo:not(:has([aria-pressed=true])) .starter-combo-pick:hover {background:var(--chip);}
+.starter-combo-pick strong {font-size:1.05rem;}
+.starter-combo-pick small {margin-left:8px; padding:2px 7px; border-radius:6px; background:#1b2840; color:var(--line-before); font-size:.76rem; font-weight:400;}
+.starter-proof {margin:0; padding:0 17px 15px;}
+.starter-proof a {color:var(--line-before);}
 .starter-what {font-size:.92rem; line-height:1.55; color:var(--soft);}
 .starter-fact {display:grid; grid-template-columns:5.8em minmax(0,1fr); gap:8px; font-size:.86rem; line-height:1.55; color:var(--soft);}
 .starter-fact b {font-weight:400; color:var(--quiet);}
