@@ -8,6 +8,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
   const kindOf = approach => starterKinds.find(k => k.approaches.some(a => a.id === approach));
   const complete = () => ({...answers, features: answers.features ?? kindOf(answers.approach).features});
   let answers = load(), openChoices = new Set(), version = "first";
+  let page = null, own = null;   // where this is shown, and the reader's own answers while the demo borrows the page
 
   const nameOf = id => text(mapConcepts.find(c => c.id === id).name);
   const optionName = (id, name) => name === "ask" ? t("starterAsk") : text(ProjectPrompt.optionOf(id, name).name);
@@ -27,18 +28,34 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     if (saved.picks && typeof saved.picks === "object") clean.picks = saved.picks;
     return clean;
   }
-  function save() { try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch (e) {} }
+  function save() { if (own) return; try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch (e) {} }
+
+  // The demo shows its example here. Nothing of it is saved, and giveBack() returns what the reader had.
+  function lend(example, open) {
+    own ??= {answers, openChoices, version};
+    answers = {...empty(), ...example};
+    openChoices = new Set(open ? [open] : []);
+    version = "first";
+    render(page);
+  }
+  function giveBack() {
+    if (!own) return;
+    ({answers, openChoices, version} = own);
+    own = null;
+    render(page);
+  }
 
   function render(root) {
-    const page = el("div", "starter"), form = el("div", "starter-form");
+    page = root;
+    const layout = el("div", "starter"), form = el("div", "starter-form");
     const approachBox = el("div"), featureList = el("div", "starter-checks"), choiceBox = el("div"), preview = createPreview();
     const refresh = () => { save(); preview.show(); };
     const refreshChoices = () => { refresh(); showChoices(); };
     const refreshAll = () => { showFeatures(); showApproaches(); refreshChoices(); };
 
     form.append(step(1, "starterDescribe", describe()), step(2, "starterApproach", approachBox), step(3, "starterChoices", choiceBox));
-    page.append(form, preview.node);
-    root.replaceChildren(page);
+    layout.append(form, preview.node);
+    root.replaceChildren(layout);
     showFeatures(); showApproaches(); showChoices(); preview.show();
 
     function step(n, title, ...content) {
@@ -241,5 +258,5 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     return {node, show};
   }
 
-  return {render};
+  return {render, lend, giveBack};
 }

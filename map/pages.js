@@ -22,6 +22,7 @@ function createMapPages(app) {
   const terms = MapLogic.buildTerms({concepts: mapConcepts, languages: app.languages, languageText: app.languageText});
 
   const starter = createStarter({el, button, text, t, locale: app.locale, openConcept});
+  const demo = createDemo({el, button, text, t, go, starter});
 
   // What the reader was doing, kept while they look elsewhere or switch the language.
   let selected = null, query = "", termRegion = "", marked = null;
@@ -46,8 +47,10 @@ function createMapPages(app) {
     submit.type = "submit";
     form.append(label, input, submit);
     form.addEventListener("submit", e => { e.preventDefault(); query = input.value; termRegion = ""; go("#terms"); });
-    const start = button("entry-btn main-btn start-project", t("starterEntry"), () => go("#start"));
-    box.append(start, routes, form);
+    const start = button("entry-btn main-btn start-project", t("starterEntry"), () => go("#start")), watch = button("entry-btn demo-btn", t("demoEntry"), demo.start);
+    const first = el("div", "entry-first");
+    first.append(start, watch);
+    box.append(first, routes, form);
     return box;
   }
 

@@ -3,7 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {loadMap} from "./load-map.mjs";
 
-const {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, languages} = loadMap();
+const {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, mapDemo, languages} = loadMap();
 const ids = new Set(mapConcepts.map(c => c.id));
 
 // Longest Chinese text allowed per field, so cards stay short enough to read at a glance.
@@ -30,7 +30,7 @@ test("the map has six layers and three bands, each with its own explanation", ()
 });
 
 test("every text exists in both languages, in the right language", () => {
-  for (const source of [mapRegions, mapStages, mapConcepts, mapTours, mapShop, mapLinks, mapText]) {
+  for (const source of [mapRegions, mapStages, mapConcepts, mapTours, mapShop, mapLinks, mapText, mapDemo]) {
     for (const [path, text] of texts(source)) {
       const where = `${path}: ${text.en ?? text.zh}`;
       assert.ok(text.en?.trim() && text.zh?.trim(), `missing language in ${where}`);

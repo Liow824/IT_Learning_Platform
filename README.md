@@ -26,6 +26,8 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 | **Language** | 32 programming languages filtered by area, with per-area comparisons, strengths, weaknesses and related technologies. |
 | **Language Differences** | The nine components every programming language has (syntax, data types, type system, operators, control flow, functions, paradigms, features, error handling). Pick a language to see how it fills in each one, plus its supporting ecosystem (standard library, compiler, runtime, SDK, package manager). |
 
+The Demo button on the first page walks a made-up reader through the site, from an idea for a small cup shop to the finished prompt. The page behind it cannot be used meanwhile, and nothing of the example is saved.
+
 Every view has its own address: `#map`, `#start`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
 
 A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). Each card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. It also lists its sources and the day it was compared with them.
@@ -43,12 +45,15 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/data/fits.js` | Which options depend on each other, and which cause trouble together |
 | `map/prompt-text.js`, `prompt.js` | The fixed words of the prompt, and the rules that put it together |
 | `map/starter.js` | The page for starting a project |
+| `map/data/demo.js`, `map/demo.js` | The guided demo: its example and steps, and how it is shown |
 | `map/text.js` | Labels on the map pages |
 | `map/logic.js` | Addresses, connections and word search |
 | `map/board.js`, `journey.js`, `lines.js` | The map, the drawing of a route, and the lines on both |
 | `map/card.js`, `pages.js`, `map.css` | The concept card, the pages and their look |
 
 To add a concept, copy a similar one, such as `authentication` in `concepts-backend.js`, fill in every part in both languages, and connect it to at least two others in `links.js`. Only list sources you opened, and set `checked` to the day you compared the card with them. A concept's `id` is part of its address, so it never changes.
+
+A step of the demo points at a part of the page with a CSS selector. After changing that part, `npm run test:pages` says whether the step still finds it.
 
 To add an approach, give it `choices` in `starters.js`. The first option of each choice is the suggestion. Every option on offer needs a sentence in `how-to.js`; `howToAfter` in the same file changes that sentence after an earlier choice or in one approach. `fits.js` holds what goes together, and which features an approach cannot carry. These files refer to an option by its concept and its English name, such as `["hosting", "App platform (PaaS)"]`; after a rename, `npm test` says which places to update.
 

@@ -57,6 +57,7 @@ test("answers survive a reload and a change of language, and can be cleared", as
   await open("#start");
   await page.fill("#starter-idea", "<b>shop</b>");
   await page.selectOption("#starter-system", "mac");
+  await page.waitForTimeout(200);   // a reload in the same instant can overtake the browser writing localStorage
   await page.reload();
   assert.equal(await page.inputValue("#starter-idea"), "<b>shop</b>");
   await page.click("#localeEn");
@@ -80,6 +81,7 @@ test("copying puts the whole prompt on the clipboard", async () => {
   await open("#start");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.click(".starter-preview .main-btn");
+  await page.waitForFunction(() => document.querySelector(".starter-said").textContent);   // the browser copies in its own time
   assert.equal(await page.locator(".starter-said").innerText(), "复制好了。");
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator(".starter-preview pre").textContent());
 });

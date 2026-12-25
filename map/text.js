@@ -98,6 +98,12 @@ const mapText = {
     zh: "地图上没有“{word}”。可以换成英文缩写再试，或者直接问 AI：“{word} 是什么？属于项目的哪个部分？”"
   },
 
+  // The guided demo
+  demoEntry: {en: "Demo: see how it works", zh: "看 Demo：怎么用这个网站"},
+  demoSkip: {en: "Leave the demo", zh: "退出 Demo"},
+  demoHome: {en: "Back to the home page", zh: "回到首页"},
+  demoOwn: {en: "Start my own project", zh: "开始我自己的项目"},
+
   // Starting a project
   starterEntry: {en: "Start a project: get a prompt for the AI", zh: "开始一个项目：生成给 AI 的 prompt"},
   starterDescribe: {en: "Say what you want to build", zh: "说清要做什么"},
