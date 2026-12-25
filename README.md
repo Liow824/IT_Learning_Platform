@@ -19,13 +19,14 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 | Page | What it shows |
 | --- | --- |
 | **The Whole Map** | 56 concepts in nine regions. Six layers run from programming languages through frameworks, architecture, backend and databases to deployment. Three bands cross all of them: fundamentals, testing and security, and working with AI. Point at a concept to see what it is connected to; select it to open its card. |
+| **Start a Project** | For the first day of a project. Say what you want to build, choose an approach and adjust the choices; the page writes a prompt that makes any AI chat follow them one step at a time. A second prompt continues in a new conversation. What you fill in stays in your browser. So far one approach is ready: a full-stack website. |
 | **Example Routes** | Four walks through a small online shop: a customer signs in, a customer places an order, a change goes live, and AI adds a feature. Each step leads to a concept. |
 | **Look Up a Word** | A search over every concept, option, tool and language, for words the AI used that you don't know yet. |
 | **How to Learn** | The top-down approach, the software project lifecycle (requirements → design → implementation → testing → deployment → operation), the three knowledge layers, and six questions to ask about any technology. |
 | **Language** | 32 programming languages filtered by area, with per-area comparisons, strengths, weaknesses and related technologies. |
 | **Language Differences** | The nine components every programming language has (syntax, data types, type system, operators, control flow, functions, paradigms, features, error handling). Pick a language to see how it fills in each one, plus its supporting ecosystem (standard library, compiler, runtime, SDK, package manager). |
 
-Every view has its own address: `#map`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
+Every view has its own address: `#map`, `#start`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
 
 A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). Each card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. It also lists its sources and the day it was compared with them.
 
@@ -37,12 +38,19 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/data/concepts-*.js` | The concepts, one file per region |
 | `map/data/links.js` | The connections between concepts, each with its reason |
 | `map/data/tours.js` | The example routes |
+| `map/data/starters.js` | Kinds of project, their approaches, and the choices each approach opens |
+| `map/data/how-to.js` | How to carry out each option, in the words that go into the prompt |
+| `map/data/fits.js` | Which options depend on each other, and which cause trouble together |
+| `map/prompt-text.js`, `prompt.js` | The fixed words of the prompt, and the rules that put it together |
+| `map/starter.js` | The page for starting a project |
 | `map/text.js` | Labels on the map pages |
 | `map/logic.js` | Addresses, connections and word search |
 | `map/board.js`, `journey.js`, `lines.js` | The map, the drawing of a route, and the lines on both |
 | `map/card.js`, `pages.js`, `map.css` | The concept card, the pages and their look |
 
 To add a concept, copy a similar one, such as `authentication` in `concepts-backend.js`, fill in every part in both languages, and connect it to at least two others in `links.js`. Only list sources you opened, and set `checked` to the day you compared the card with them. A concept's `id` is part of its address, so it never changes.
+
+To make another approach ready, give it `choices` in `starters.js`. The first option of each choice is the suggestion. Every option on offer needs a sentence in `how-to.js`. These files refer to an option by its concept and its English name, such as `["hosting", "App platform (PaaS)"]`; after a rename, `npm test` says which places to update.
 
 The checks need [Node.js](https://nodejs.org/) and, once, `npm install`:
 

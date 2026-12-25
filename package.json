@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:pages": "node --test tests/browser/map.mjs tests/browser/cards.mjs tests/browser/routes-and-words.mjs tests/browser/languages-and-sizes.mjs",
+    "test:pages": "node --test tests/browser/map.mjs tests/browser/start.mjs tests/browser/cards.mjs tests/browser/routes-and-words.mjs tests/browser/languages-and-sizes.mjs",
     "bundle": "node tools/bundle.mjs"
   },
   "devDependencies": {

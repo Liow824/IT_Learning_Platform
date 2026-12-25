@@ -361,6 +361,7 @@
     </div>
 
     <div id="page-map" class="page" hidden></div>
+    <div id="page-start" class="page" hidden></div>
     <div id="page-tours" class="page" hidden></div>
     <div id="page-terms" class="page" hidden></div>
     <div id="page-learn" class="page learn-page" hidden></div>
@@ -394,12 +395,18 @@
   <script src="map/data/concepts-ai.js"></script>
   <script src="map/data/links.js"></script>
   <script src="map/data/tours.js"></script>
+  <script src="map/data/starters.js"></script>
+  <script src="map/data/how-to.js"></script>
+  <script src="map/data/fits.js"></script>
   <script src="map/logic.js"></script>
   <script src="map/text.js"></script>
   <script src="map/lines.js"></script>
   <script src="map/board.js"></script>
   <script src="map/journey.js"></script>
   <script src="map/card.js"></script>
+  <script src="map/prompt-text.js"></script>
+  <script src="map/prompt.js"></script>
+  <script src="map/starter.js"></script>
   <script src="map/pages.js"></script>
   <script>
     const areaColors = {
@@ -1991,6 +1998,7 @@
     })();
     const pages = [
       {id:"map", fromMap:true, en:"The Whole Map", zh:"全景地图", subEn:"From programming languages down through frameworks, architecture, backend and databases to deployment. Open any concept to see what it is, which choices you have and how it is used.", subZh:"从编程语言出发，一层层连到框架、架构、后端、数据库和部署。点开任何一个概念，看它是什么、有哪些选择、实际怎么用。"},
+      {id:"start", fromMap:true, en:"Start a Project", zh:"开始一个项目", subEn:"Choose how you want to build it, and get a prompt that makes any AI chat follow your decisions step by step.", subZh:"选好要怎么做，得到一段 prompt。贴进任何 AI 聊天，它就会照你的决定一步一步做。"},
       {id:"tours", fromMap:true, en:"Example Routes", zh:"实战路线", subEn:"Follow a small online shop and see when each concept comes into play.", subZh:"跟着一家小网店走一遍，看每个概念在什么时候出场。"},
       {id:"terms", fromMap:true, en:"Look Up a Word", zh:"名词查询", subEn:"The AI used a word you don't know? Find out what it means and which part of a project it belongs to.", subZh:"看不懂 AI 说的词？在这里查它是什么、属于项目的哪个部分。"},
       {id:"learn", en:"How to Learn", zh:"学习方法", subEn:"A top-down way to learn software engineering: see the whole map first, then go deep where it matters.", subZh:"自上而下学习软件工程：先看清整张地图，再在重要的地方深入。"},

@@ -61,10 +61,10 @@ test("an unknown address does not break the page", async () => {
   assert.equal(await card().count(), 0);
 });
 
-test("the title menu lists the six pages and opens them", async () => {
+test("the title menu lists the seven pages and opens them", async () => {
   await open();
   await page.click("#pageSwitch");
-  assert.equal(await page.locator("#pageMenu [role=menuitemradio]").count(), 6);
+  assert.equal(await page.locator("#pageMenu [role=menuitemradio]").count(), 7);
   await page.click("#pageMenu >> text=名词查询");
   assert.equal(await hash(), "#terms");
   assert.equal(await visiblePage(), "page-terms");

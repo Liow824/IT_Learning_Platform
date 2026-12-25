@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {loadMap} from "./load-map.mjs";
 
 const {mapRegions, mapConcepts, mapLinks, mapTours, MapLogic, languages, zhData} = loadMap();
-const pageIds = ["map", "tours", "terms", "learn", "language", "components"];
+const pageIds = ["map", "start", "tours", "terms", "learn", "language", "components"];
 const route = MapLogic.createRouter({pageIds, regions: mapRegions, concepts: mapConcepts, tours: mapTours});
 
 test("addresses lead to the right page", () => {
