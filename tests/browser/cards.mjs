@@ -65,6 +65,7 @@ test("every card opens in both languages", async () => {
       assert.doesNotMatch(text, /undefined|null|\[object/, `${c.id} ${locale}`);
     }
     await page.keyboard.press("Escape");
+    await page.waitForFunction(() => location.hash === "#map");
   }
 });
 
@@ -93,6 +94,51 @@ test("closing after following a connection returns to the page underneath", asyn
   await page.waitForFunction(() => location.hash === "#region-backend");
   assert.equal(await card().count(), 0);
   assert.ok(await page.locator(".region-page").isVisible());
+});
+
+test("a concept clicked right after closing a card opens", async () => {
+  const middle = async place => { const b = await place.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await open("#learn");
+  await page.evaluate(() => { location.hash = "#map"; });
+  const first = await middle(chip("choose-language")), second = await middle(chip("type-system"));
+  for (let i = 0; i < 5; i++) {
+    await page.mouse.click(...first);
+    await page.mouse.click(...await middle(card().locator(".close-btn")));
+    await page.mouse.click(...second);
+    await page.waitForTimeout(250);   // time for a late step back to undo the click
+    assert.equal(await hash(), "#concept-type-system");
+    assert.equal(await title(), "类型系统");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => location.hash === "#map");
+    assert.equal(await card().count(), 0);
+  }
+  await page.goBack();
+  assert.equal(await visiblePage(), "page-learn");
+});
+
+test("clicks that reach a slow page all at once end at the last one", async () => {
+  await open("#map");
+  await page.evaluate(() => {
+    document.querySelector('.board [data-concept="choose-language"]').click();
+    document.querySelector("#detailDialog .close-btn").click();
+    document.querySelector('.board [data-concept="type-system"]').click();
+  });
+  await page.waitForTimeout(250);
+  assert.equal(await hash(), "#concept-type-system");
+  assert.equal(await title(), "类型系统");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => location.hash === "#map");
+  assert.equal(await card().count(), 0);
+});
+
+test("a click still works where the browser refuses to step back", async () => {
+  await open("#map");
+  await chip("choose-language").click();
+  await page.evaluate(() => { history.go = () => {}; });
+  await page.keyboard.press("Escape");
+  await chip("type-system").click();
+  await page.waitForFunction(() => location.hash === "#concept-type-system");
+  assert.equal(await title(), "类型系统");
 });
 
 test("the breadcrumb of a card leads to its region", async () => {
