@@ -2205,6 +2205,7 @@
     let activePage, pageRoute, pageAddress;   // the page on the screen
     let shownAddress;                         // the same, or the card in front of it
     let cardEntries = 0;                      // steps added to the browser history since the card left its page; 0 if unknown
+    let stepBack = null;                      // while the browser goes back from a closed card: what to open after that
     const mapPages = hasMap ? createMapPages({
       el, button, go, languages, languageText:zhData, locale:()=>locale,
       pagesAbout:region=>pages.filter(p=>p.region===region).map(p=>pageButton(p.id)),
@@ -2225,6 +2226,8 @@
       location.hash=address;
     }
     function go(address,replace=false){
+      leaveCard();                            // a click can come before the browser has reported the closing
+      if(stepBack){stepBack.next=[address,replace];return;}
       if(address!==location.hash){
         if(routeOf(address).concept)cardEntries=routeOf(location.hash)?.concept&&dialog.open?cardEntries&&cardEntries+1:1;
         setAddress(address,replace);
@@ -2249,10 +2252,18 @@
     }
     // The card was closed: the address goes back to the page behind it.
     function leaveCard(){
-      if(!routeOf(location.hash)?.concept)return;
+      if(dialog.open||location.hash!==shownAddress||!routeOf(shownAddress)?.concept)return;
       shownAddress=pageAddress;
-      if(cardEntries)history.go(-cardEntries);else setAddress(pageAddress,true);
+      if(cardEntries){stepBack={from:location.hash,timer:setTimeout(finishStepBack,1000)};history.go(-cardEntries);}
+      else setAddress(pageAddress,true);
       cardEntries=0;
+    }
+    // Going back takes the browser a moment. What was chosen meanwhile opens now.
+    function finishStepBack(){
+      if(!stepBack)return;
+      const {timer,next}=stepBack;
+      clearTimeout(timer);stepBack=null;
+      if(next)go(...next);
     }
     const showPage = id=>go("#"+id);
     function openFirstAddress(){
@@ -2263,7 +2274,10 @@
       shownAddress=first;
     }
     openFirstAddress();
-    window.addEventListener("hashchange",()=>showAddress());
+    window.addEventListener("hashchange",()=>{
+      if(stepBack?.from===location.hash)return;   // a late report that the closed card had opened
+      showAddress();finishStepBack();
+    });
 
     // ---- Page switching (title dropdown) ----
     let activeComponentLanguage = "";
