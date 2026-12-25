@@ -2,7 +2,8 @@
 //   open(id, button)  a concept was selected
 //   openRegion(id)    a region name was selected
 //   pointed(id|null)  the reader is looking at this concept, or stopped looking
-function createBoard({el, button, text, t, open, openRegion, pointed}) {
+//   clear()           an empty part of the board was selected
+function createBoard({el, button, text, t, open, openRegion, pointed, clear}) {
   const node = el("div", "board"), lines = createLines(node), chips = new Map();
   node.setAttribute("role", "group");
   node.setAttribute("aria-label", t("boardLabel"));
@@ -56,6 +57,7 @@ function createBoard({el, button, text, t, open, openRegion, pointed}) {
   node.addEventListener("pointerout", e => { if (e.pointerType !== "touch" && conceptAt(e.target) && !conceptAt(e.relatedTarget)) show(selected); });
   node.addEventListener("focusin", e => { if (conceptAt(e.target) && e.target.matches(":focus-visible")) show(conceptAt(e.target)); });
   node.addEventListener("focusout", () => show(selected));
+  node.addEventListener("click", e => { if (!e.target.closest("button")) clear(); });
   new ResizeObserver(draw).observe(node);
 
   // select() keeps a concept marked after the reader looks away.

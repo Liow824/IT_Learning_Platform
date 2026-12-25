@@ -90,6 +90,23 @@ test("the last opened concept stays marked until it is cleared", async () => {
   assert.equal(await page.locator(".board-lines .link").count(), 0);
 });
 
+test("a click on an empty part of the board clears the mark", async () => {
+  await open("#map");
+  await chip("indexing").click();
+  await page.keyboard.press("Escape");
+  await page.locator('.board [data-region="deployment"]').click({position: {x: 12, y: 8}});
+  assert.equal(await page.locator(".board .current").count(), 0);
+});
+
+test("on a phone every concept stays readable after a card was closed", async () => {
+  await open("#map", {width: 390, height: 800});
+  await chip("indexing").click();
+  await page.click("#dialogContent .close-btn");
+  await page.waitForFunction(() => location.hash === "#map");
+  const faded = await page.locator(".board .concept-chip").evaluateAll(list => list.filter(b => Number(getComputedStyle(b).opacity) < 1).length);
+  assert.equal(faded, 0);
+});
+
 // ---- Region pages ----
 
 test("a region page shows its concepts and the way to its neighbours", async () => {

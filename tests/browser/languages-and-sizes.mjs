@@ -1,12 +1,13 @@
 // Both languages, every screen size, and what happens when only the HTML file was copied.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {copyFileSync, mkdtempSync} from "node:fs";
+import {copyFileSync, mkdtempSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {pageFile} from "../load-map.mjs";
-import {address, hash, open, page, problems, visiblePage} from "./open-page.mjs";
+import {bundle} from "../../tools/bundle.mjs";
+import {address, hash, open, page, problems, title, visiblePage} from "./open-page.mjs";
 
 const views = ["#map", "#region-backend", "#region-ai", "#concept-authentication", "#concept-indexing", "#tours", "#tour-login-3", "#terms", "#learn", "#language", "#components"];
 
@@ -62,4 +63,14 @@ test("without the map folder the older pages still work and say what is missing"
   assert.ok((await page.locator(".missing-map").innerText()).includes("map"));
   // The browser itself reports the missing files; nothing else may go wrong.
   problems.splice(0, problems.length, ...problems.filter(p => !p.includes("ERR_FILE_NOT_FOUND")));
+});
+
+test("the packed single file works on its own", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "map-packed-")), "packed.html");
+  writeFileSync(file, bundle());
+  await open("#concept-authentication", {url: pathToFileURL(file).href});
+  assert.equal(await title(), "身份认证");
+  assert.equal(await page.locator(".missing-map").count(), 0);
+  const chip = page.locator('.board [data-concept="authentication"]');
+  assert.notEqual(await chip.evaluate(b => getComputedStyle(b).borderRadius), "0px", "the styles are missing");
 });

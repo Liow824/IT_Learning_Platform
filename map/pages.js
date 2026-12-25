@@ -25,9 +25,8 @@ function createMapPages(app) {
 
   // ---- The whole map ----
   function wholeMap(root) {
-    const readout = createReadout();
-    const board = createBoard({el, button, text, t, openRegion, open: openConcept, pointed: id => readout.show(id, selected)});
-    readout.onClear = () => { selected = null; board.select(null); };
+    const clear = () => { selected = null; board.select(null); }, readout = createReadout(clear);
+    const board = createBoard({el, button, text, t, openRegion, open: openConcept, clear, pointed: id => readout.show(id, selected)});
     const note = el("p", "board-note", t("boardNote", {
       concepts: mapConcepts.length, regions: mapRegions.length, full: mapConcepts.filter(c => c.detail).length
     }));
@@ -51,9 +50,9 @@ function createMapPages(app) {
   }
 
   // The strip above the board: explains the three kinds of line, and names what a concept is connected to.
-  function createReadout() {
+  function createReadout(onClear) {
     const node = el("div", "readout"), title = el("div", "readout-title"), name = el("strong"), hint = el("span");
-    const clear = button("clear-btn", t("clear"), () => self.onClear()), self = {node, show, onClear: () => {}};
+    const clear = button("clear-btn", t("clear"), onClear);
     title.append(name, hint, clear);
     const columns = [["before", "linkBefore", "exampleBefore", {basis: "shortBasis", next: "shortNext"}],
       ["shapes", "linkShapes", "exampleShapes", {limits: "shortLimits", limited: "shortLimited"}],
@@ -74,7 +73,7 @@ function createMapPages(app) {
         column.classList.toggle("empty", Boolean(c) && !lines.length);
       });
     }
-    return self;
+    return {node, show};
   }
 
   // ---- One region ----

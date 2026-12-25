@@ -12,3 +12,4 @@ $RECYCLE.BIN/
 *.lnk
 # Tools for the checks
 node_modules/
+dist/
