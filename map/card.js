@@ -13,22 +13,18 @@ function conceptCard({el, button, text, t, isChinese, openConcept, openRegion, o
   const paragraph = value => el("p", "", text(value));
 
   card.append(header());
-  if (d) card.append(row("card-pair", part(t("what"), paragraph(d.what)), part(t("problem"), paragraph(d.problem))));
-  card.append(part(t(decision ? "options" : "parts"), decision ? optionTable() : partList()));
-  if (d) {
-    if (!decision) card.append(row("card-trio", ...["use", "avoid", "cost"].map(key => part(t(key), paragraph(d[key])))));
-    const start = part(t(decision ? "startDecision" : "startMechanism"), paragraph(d.start));
-    start.classList.add("card-start");
-    const shop = part(t("shop"), el("p", "card-example", t("shopNote")), paragraph(d.shop));
-    card.append(start, shop, part(t("ai"), row("card-trio ai", ...[["aiTell", d.ai.tell], ["aiAsk", d.ai.ask], ["aiCheck", d.ai.check]].map(([key, value]) => {
-      const item = el("div", "ai-item");
-      item.append(el("h4", "", t(key)), paragraph(value));
-      return item;
-    }))));
-  } else {
-    card.append(el("p", "outline-note", t("outlineNote")));
-  }
-  card.append(part(t("relations"), relations()), footer());
+  card.append(row("card-pair", part(t("what"), paragraph(d.what)), part(t("problem"), paragraph(d.problem))),
+    part(t(decision ? "options" : "parts"), decision ? optionTable() : partList()));
+  if (!decision) card.append(row("card-trio", ...["use", "avoid", "cost"].map(key => part(t(key), paragraph(d[key])))));
+  const start = part(t(decision ? "startDecision" : "startMechanism"), paragraph(d.start));
+  start.classList.add("card-start");
+  const shop = part(t("shop"), el("p", "card-example", t("shopNote")), paragraph(d.shop));
+  const ai = part(t("ai"), row("card-trio ai", ...[["aiTell", d.ai.tell], ["aiAsk", d.ai.ask], ["aiCheck", d.ai.check]].map(([key, value]) => {
+    const item = el("div", "ai-item");
+    item.append(el("h4", "", t(key)), paragraph(value));
+    return item;
+  })));
+  card.append(start, shop, ai, part(t("relations"), relations()), footer());
   return card;
 
   function header() {
@@ -44,7 +40,8 @@ function conceptCard({el, button, text, t, isChinese, openConcept, openRegion, o
 
   function optionMeaning(o) {
     const nodes = [el("span", "", text(o.what))];
-    if (o.examples) nodes.push(el("span", "option-examples", t("examples", {names: o.examples.join(t("listSeparator"))})));
+    const examples = (o.examples || []).filter(name => !MapLogic.textOf(o.name, "en").includes(name));
+    if (examples.length) nodes.push(el("span", "option-examples", t("examples", {names: examples.join(t("listSeparator"))})));
     if (o.languages) {
       const list = el("span", "option-languages");
       o.languages.forEach(name => list.append(button("mini-btn", name, () => openLanguage(name, c))));
@@ -55,8 +52,8 @@ function conceptCard({el, button, text, t, isChinese, openConcept, openRegion, o
   function optionClass(o) { return "option" + (mark && MapLogic.textOf(o.name, "en") === mark ? " marked" : ""); }
 
   function optionTable() {
-    const table = el("table", "option-table" + (d ? "" : " short")), head = el("tr"), body = el("tbody"), thead = el("thead");
-    const columns = d ? ["colOption", "colWhat", "colPick", "colAvoid", "colCost"] : ["colOption", "colWhat"];
+    const table = el("table", "option-table"), head = el("tr"), body = el("tbody"), thead = el("thead");
+    const columns = ["colOption", "colWhat", "colPick", "colAvoid", "colCost"];
     columns.forEach(key => { const th = el("th", "", t(key)); th.scope = "col"; head.append(th); });
     thead.append(head);
     c.options.forEach(o => {
@@ -64,8 +61,7 @@ function conceptCard({el, button, text, t, isChinese, openConcept, openRegion, o
       name.scope = "row";
       name.append(...nameNodes(o.name));
       what.append(...optionMeaning(o));
-      tr.append(name, what);
-      if (d) ["pick", "avoid", "cost"].forEach(key => tr.append(el("td", "", text(o[key]))));
+      tr.append(name, what, ...["pick", "avoid", "cost"].map(key => el("td", "", text(o[key]))));
       [...tr.children].forEach((cell, i) => { cell.dataset.label = t(columns[i]); });
       body.append(tr);
     });
@@ -108,17 +104,14 @@ function conceptCard({el, button, text, t, isChinese, openConcept, openRegion, o
   function footer() {
     const foot = el("div", "card-foot");
     const stages = mapStages.filter(s => c.stages.includes(s.id)).map(s => text(s.name)).join(t("listSeparator"));
-    foot.append(part(t("stages"), el("p", "", stages)));
-    if (d) {
-      const list = el("ul", "source-list");
-      d.sources.forEach(s => {
-        const a = el("a", "", s.title), item = el("li");
-        a.href = s.url; a.target = "_blank"; a.rel = "noopener";
-        item.append(a);
-        list.append(item);
-      });
-      foot.append(part(t("sources"), list, el("p", "card-checked", t("checked", {date: d.checked}))));
-    }
+    const list = el("ul", "source-list");
+    d.sources.forEach(s => {
+      const a = el("a", "", s.title), item = el("li");
+      a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+      item.append(a);
+      list.append(item);
+    });
+    foot.append(part(t("stages"), el("p", "", stages)), part(t("sources"), list, el("p", "card-checked", t("checked", {date: d.checked}))));
     return foot;
   }
 }

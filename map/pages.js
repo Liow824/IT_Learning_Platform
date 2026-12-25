@@ -27,9 +27,7 @@ function createMapPages(app) {
   function wholeMap(root) {
     const clear = () => { selected = null; board.select(null); }, readout = createReadout(clear);
     const board = createBoard({el, button, text, t, openRegion, open: openConcept, clear, pointed: id => readout.show(id, selected)});
-    const note = el("p", "board-note", t("boardNote", {
-      concepts: mapConcepts.length, regions: mapRegions.length, full: mapConcepts.filter(c => c.detail).length
-    }));
+    const note = el("p", "board-note", t("boardNote", {concepts: mapConcepts.length, regions: mapRegions.length}));
     root.replaceChildren(entry(), readout.node, board.node, note);
     board.select(selected);
     return board;
@@ -93,11 +91,10 @@ function createMapPages(app) {
 
     const tiles = el("div", "concept-tiles");
     own.forEach(c => {
-      const b = button("concept-tile" + (c.detail ? " full" : ""), undefined, () => openConcept(c.id, b)), options = el("span", "tile-options");
+      const b = button("concept-tile", undefined, () => openConcept(c.id, b)), options = el("span", "tile-options");
       b.dataset.concept = c.id;
       c.options.forEach(o => options.append(el("span", "", text(o.name))));
-      b.append(el("span", "tile-kind", t(c.kind)), el("strong", "", text(c.name)), el("span", "tile-question", text(c.question)),
-        options, el("span", "tile-status", t(c.detail ? "full" : "outline")));
+      b.append(el("span", "tile-kind", t(c.kind)), el("strong", "", text(c.name)), el("span", "tile-question", text(c.question)), options);
       tiles.append(b);
     });
 

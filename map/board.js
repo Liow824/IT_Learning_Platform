@@ -27,7 +27,7 @@ function createBoard({el, button, text, t, open, openRegion, pointed, clear}) {
   });
 
   function chip(c) {
-    const b = button("concept-chip" + (c.detail ? " full" : ""), undefined, () => open(c.id, b));
+    const b = button("concept-chip", undefined, () => open(c.id, b));
     b.dataset.concept = c.id;
     b.append(el("span", "", text(c.name)));
     chips.set(c.id, b);

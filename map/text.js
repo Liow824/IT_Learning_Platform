@@ -25,10 +25,7 @@ const mapText = {
   shortLimits: {en: "Limited by: {names}", zh: "受限于：{names}"},
   shortLimited: {en: "Limits: {names}", zh: "会限制：{names}"},
   shortPartner: {en: "{names}", zh: "{names}"},
-  boardNote: {
-    en: "{concepts} concepts in {regions} regions. A filled dot marks a complete card ({full} so far). A hollow dot marks an outline.",
-    zh: "一共 {concepts} 个概念，分成 {regions} 个领域。实心圆点是写完整的卡片（目前 {full} 张），空心圆点是先有大纲。"
-  },
+  boardNote: {en: "{concepts} concepts in {regions} regions.", zh: "一共 {concepts} 个概念，分成 {regions} 个领域。"},
 
   // One region
   regionTabs: {en: "Regions", zh: "领域"},
@@ -36,8 +33,6 @@ const mapText = {
   bandNote: {en: "It has no fixed place in the order. It applies to every layer.", zh: "它不排在先后顺序里，每一层都用得到。"},
   previousLayer: {en: "Previous layer: {name}", zh: "上一层：{name}"},
   nextLayer: {en: "Next layer: {name}", zh: "下一层：{name}"},
-  full: {en: "Complete card", zh: "内容完整"},
-  outline: {en: "Outline", zh: "先有大纲"},
 
   // One concept
   what: {en: "What it is", zh: "它是什么"},
@@ -70,7 +65,6 @@ const mapText = {
   stages: {en: "Where you meet it in a project", zh: "在项目的哪个阶段会遇到"},
   sources: {en: "Sources", zh: "资料来源"},
   checked: {en: "Compared with the sources on {date}", zh: "{date} 和资料核对过"},
-  outlineNote: {en: "This card is an outline for now. The full explanation is still being written.", zh: "这张卡片先有大纲，完整的说明还在写。"},
   backToCard: {en: "← Back to {name}", zh: "← 返回 {name}"},
   onTheMap: {en: "See it on the map", zh: "在全景地图上看"},
 

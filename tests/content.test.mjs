@@ -5,7 +5,6 @@ import {loadMap} from "./load-map.mjs";
 
 const {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, languages} = loadMap();
 const ids = new Set(mapConcepts.map(c => c.id));
-const full = mapConcepts.filter(c => c.detail);
 
 // Longest Chinese text allowed per field, so cards stay short enough to read at a glance.
 const limits = {
@@ -60,10 +59,10 @@ test("every concept is placed, named once and has options to show", () => {
   }
 });
 
-test("a complete card has no empty part", () => {
-  assert.ok(full.length >= 12, "the sample route is not complete");
-  for (const c of full) {
+test("every concept has a complete card", () => {
+  for (const c of mapConcepts) {
     const d = c.detail;
+    assert.ok(d, `${c.id}: the explanation is missing`);
     for (const key of ["what", "problem", "start", "shop"]) assert.ok(d[key], `${c.id}: detail.${key} is missing`);
     for (const key of ["tell", "ask", "check"]) assert.ok(d.ai?.[key], `${c.id}: detail.ai.${key} is missing`);
     for (const key of ["use", "avoid", "cost"]) {
@@ -127,6 +126,6 @@ test("every route walks through real concepts, each once", () => {
 
 test("cards not checked for a year are pointed out", t => {
   const yearAgo = new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-  const old = full.filter(c => c.detail.checked < yearAgo).map(c => c.id);
+  const old = mapConcepts.filter(c => c.detail.checked < yearAgo).map(c => c.id);
   if (old.length) t.diagnostic(`Compare these cards with their sources again: ${old.join(", ")}`);
 });

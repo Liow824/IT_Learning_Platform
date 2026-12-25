@@ -16,6 +16,18 @@ test("a first visit shows the whole map", async () => {
   for (const r of mapRegions) assert.ok(await page.locator(`#page-map .board [data-region="${r.id}"]`).isVisible(), r.id);
 });
 
+test("the map says how much it holds", async () => {
+  await open();
+  assert.equal(await page.locator("#page-map .board-note").innerText(), `一共 ${mapConcepts.length} 个概念，分成 ${mapRegions.length} 个领域。`);
+});
+
+test("a region shows each concept with its question and options, and nothing else", async () => {
+  await open("#region-database");
+  const c = mapConcepts.find(x => x.id === "indexing"), names = c.options.map(o => o.name.zh ?? o.name);
+  const lines = (await page.locator('#page-map .concept-tile[data-concept="indexing"]').innerText()).split(/\n+/);
+  assert.deepEqual(lines, ["要懂的知识", c.name.zh, c.question.zh, ...names]);
+});
+
 test("the older pages keep their addresses", async () => {
   await open("#learn");
   for (const id of ["learn", "language", "components"]) {

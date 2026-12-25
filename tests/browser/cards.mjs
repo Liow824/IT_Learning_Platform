@@ -30,7 +30,7 @@ test("a card can be opened by its address", async () => {
   await page.waitForFunction(() => location.hash === "#map");
 });
 
-test("a complete decision card compares every option and says how to work with AI", async () => {
+test("a decision card compares every option and says how to work with AI", async () => {
   await open("#concept-authentication");
   const auth = mapConcepts.find(c => c.id === "authentication");
   const text = await card().innerText();
@@ -41,22 +41,17 @@ test("a complete decision card compares every option and says how to work with A
   assert.equal(await card().locator("a[href^='https://']").count(), d.sources.length);
 });
 
-test("a complete mechanism card says when it matters and what it costs", async () => {
+test("tools already named by the option are not listed again as examples", async () => {
+  await open("#concept-fullstack-framework", {locale: "en"});
+  const text = await card().locator(".option", {hasText: "Ruby on Rails or Laravel"}).innerText();
+  assert.equal(text.match(/Laravel/g).length, 1);
+});
+
+test("a mechanism card says when it matters and what it costs", async () => {
   await open("#concept-http-requests");
   const d = mapConcepts.find(c => c.id === "http-requests").detail;
   const text = await card().innerText();
   for (const part of [d.use, d.avoid, d.cost, d.start]) assert.ok(text.includes(part.zh), part.zh);
-});
-
-test("an outline card shows its options and says the rest is still being written", async () => {
-  await open("#concept-indexing");
-  const text = await card().innerText();
-  mapConcepts.find(c => c.id === "indexing").options.forEach(o => assert.ok(text.includes(o.what.zh)));
-  assert.ok(text.includes("还在写"));
-  assert.ok(!text.includes("undefined"));
-  for (const heading of await card().locator("h3").allInnerTexts()) {
-    assert.ok(!["它是什么", "资料来源"].includes(heading), `empty part “${heading}”`);
-  }
 });
 
 test("every card opens in both languages", async () => {

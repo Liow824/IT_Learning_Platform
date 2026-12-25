@@ -58,8 +58,7 @@
 
 .concept-chip {position:relative; z-index:3; display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:7px 11px; border:1px solid var(--chip-line); border-radius:9px; background:var(--chip); color:var(--text); font:inherit; font-size:.88rem; line-height:1.35; text-align:left; cursor:pointer; transition:opacity .15s ease,border-color .15s ease,background .15s ease;}
 .map-band .concept-chip {width:100%; padding:7px 9px; font-size:.85rem;}
-.board .concept-chip::before {content:""; flex:none; width:8px; height:8px; border:1.5px solid var(--accent); border-radius:50%;}
-.board .concept-chip.full::before {background:var(--accent);}
+.board .concept-chip::before {content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--accent);}
 .concept-chip:hover,.concept-chip.related {border-color:var(--accent); background:var(--chip-hover);}
 .concept-chip.current {border-color:#f8fafc; background:#2a4166; box-shadow:0 0 0 1px #f8fafc;}
 .board-lines {position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none;}
@@ -95,9 +94,6 @@
 .tile-question {font-size:.92rem; line-height:1.55; color:var(--soft);}
 .tile-options {display:flex; flex-wrap:wrap; gap:5px; margin:3px 0 4px;}
 .tile-options span {padding:3px 8px; border-radius:6px; background:#1b2840; color:var(--soft); font-size:.78rem;}
-.tile-status {display:flex; margin-top:auto; align-items:center; gap:7px; font-size:.78rem; color:var(--quiet);}
-.tile-status::before {content:""; width:8px; height:8px; border:1.5px solid var(--accent); border-radius:50%;}
-.concept-tile.full .tile-status::before {background:var(--accent);}
 .region-links {margin-top:34px;}
 .region-links h3,.tour-list-title {margin:0 0 14px; font-size:1.12rem;}
 .region-link-groups {columns:2; column-gap:36px;}
@@ -149,7 +145,6 @@
 .option-table :is(th,td):first-child {padding-left:0;}
 .option-table thead th {padding-top:0; border-top:0; color:var(--quiet); font-size:.82rem; font-weight:600;}
 .option-table tbody th {width:19%; font-weight:400;}
-.option-table.short tbody th {width:28%;}
 .option-table td {color:var(--soft);}
 .option-examples {display:block; margin-top:3px; color:var(--quiet); font-size:.84rem;}
 .option-languages {display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;}
@@ -165,7 +160,6 @@
 .card-trio.ai {gap:0; border:1px solid var(--chip-line); border-radius:14px; background:var(--deep);}
 .ai-item {padding:16px 18px;}
 .ai-item + .ai-item {border-left:1px solid var(--chip-line);}
-.card .outline-note {margin-top:22px; padding:13px 16px; border:1px dashed var(--chip-line); border-radius:12px; color:var(--quiet);}
 .relations {columns:2; column-gap:34px;}
 .relation-group {break-inside:avoid; margin-bottom:16px;}
 .relation-group h4 {display:flex; align-items:center; gap:9px; color:var(--quiet); font-weight:600;}

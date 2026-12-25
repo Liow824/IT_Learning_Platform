@@ -438,7 +438,7 @@ mapConcepts.push(
         what: {en: "The server keeps sending updates in one direction.", zh: "服务器单方向持续送出更新。"},
         pick: {en: "Only the server has news, such as notifications or an AI answer appearing word by word.", zh: "只有服务器要送消息，例如通知，或逐字出现的 AI 回答。"},
         avoid: {en: "Both sides send all the time, as in a game.", zh: "双方一直互相传送，例如游戏。"},
-        cost: {en: "Connections stay open. Without HTTP/2, a browser allows only six per site.", zh: "连接要一直开着。没有用 HTTP/2 时，浏览器对一个网站只能开六条。"}
+        cost: {en: "Connections stay open. Without the newer HTTP/2, a browser allows only six per site.", zh: "连接要一直开着。没有用较新的 HTTP/2 时，浏览器对一个网站只能开六条。"}
       },
       {
         name: "WebSocket",
