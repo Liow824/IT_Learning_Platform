@@ -2236,7 +2236,6 @@
     }
     function setPage(route,address){
       activePage=route.page;pageRoute=route;pageAddress=address;
-      try{localStorage.setItem("learning-platform-page",route.page);}catch(e){}
     }
     // The card was closed: the address goes back to the page behind it.
     function leaveCard(){
@@ -2248,8 +2247,7 @@
     const showPage = id=>go("#"+id);
     function openFirstAddress(){
       const route=routeOf(location.hash);
-      let first=route&&!route.concept?location.hash:"#"+pageIds[hasMap?0:1];
-      if(!route)try{const saved=localStorage.getItem("learning-platform-page");if(pageIds.includes(saved))first="#"+saved;}catch(e){}
+      const first=route&&!route.concept?location.hash:"#"+pageIds[hasMap?0:1];
       setPage(routeOf(first),first);
       if(!route)setAddress(first,true);
       shownAddress=first;

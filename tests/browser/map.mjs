@@ -16,6 +16,15 @@ test("a first visit shows the whole map", async () => {
   for (const r of mapRegions) assert.ok(await page.locator(`#page-map .board [data-region="${r.id}"]`).isVisible(), r.id);
 });
 
+test("every visit starts with the map, whatever was read last", async () => {
+  await open("#components");
+  // The version before the map saved the last page under this name, so its readers still have it.
+  await page.evaluate(() => localStorage.setItem("learning-platform-page", "components"));
+  await page.goto("about:blank");
+  await page.goto(address);
+  assert.equal(await visiblePage(), "page-map");
+});
+
 test("the map says how much it holds", async () => {
   await open();
   assert.equal(await page.locator("#page-map .board-note").innerText(), `一共 ${mapConcepts.length} 个概念，分成 ${mapRegions.length} 个领域。`);
