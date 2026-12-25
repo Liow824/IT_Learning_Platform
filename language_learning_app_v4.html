@@ -281,6 +281,8 @@
     .page-menu-item small {display:block;margin-top:3px;color:var(--muted);font-size:.8rem;font-weight:400;line-height:1.45;}
     .page-menu-item:hover,.page-menu-item:focus-visible {background:#17263c;border-color:#34445f;outline:none;}
     .page-menu-item[aria-checked="true"] {background:#20324d;border-color:#5372a0;}
+    /* Two of the pages are grids, and a grid shows even when it is marked hidden. */
+    .page[hidden] {display:none !important;}
     /* How to Learn page */
     .learn-page {display:grid;gap:18px;}
     .learn-intro {margin:0;font-size:1.05rem;line-height:1.7;color:#dbe5f3;padding:18px 20px;border:1px solid var(--border);border-left:3px solid #60a5fa;border-radius:12px;background:#0c1527;}

@@ -16,6 +16,16 @@ test("a first visit shows the whole map", async () => {
   for (const r of mapRegions) assert.ok(await page.locator(`#page-map .board [data-region="${r.id}"]`).isVisible(), r.id);
 });
 
+test("an older page is gone from the screen after going back to the map", async () => {
+  for (const older of ["learn", "language", "components"]) {
+    await open("#" + older);
+    assert.equal(await visiblePage(), "page-" + older);
+    await page.locator("#pageSwitch").click();
+    await page.locator("#pageMenu .page-menu-item").first().click();
+    assert.equal(await visiblePage(), "page-map", `after ${older}`);
+  }
+});
+
 test("every visit starts with the map, whatever was read last", async () => {
   await open("#components");
   // The version before the map saved the last page under this name, so its readers still have it.
