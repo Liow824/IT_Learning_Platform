@@ -33,4 +33,5 @@ export async function open(hash = "", {locale = "zh-CN", width = 1280, height = 
 export const hash = () => page.evaluate(() => location.hash);
 export const card = () => page.locator("#detailDialog[open]");
 export const title = () => page.locator("#detailTitle").innerText();
-export const visiblePage = () => page.evaluate(() => [...document.querySelectorAll(".page")].filter(p => !p.hidden).map(p => p.id).join());
+// Reads what is on screen, because a display rule can undo the hidden attribute.
+export const visiblePage = () => page.evaluate(() => [...document.querySelectorAll(".page")].filter(p => p.checkVisibility()).map(p => p.id).join());
