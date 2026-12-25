@@ -33,6 +33,8 @@ const promptText = {
   openText: {en: "For each of these, give me 2 or 3 options with their price and your advice, then wait for my choice.", zh: "下面每一项，先给我 2 到 3 个选项，说明代价和你的建议，等我选。"},
   askLine: {en: "{name}: I am not sure. I was considering {options}.", zh: "{name}：我还不确定，考虑过{options}。"},
   clashLine: {en: "{names} may not go together. {why} Tell me how you would solve this.", zh: "{names}可能不合。{why}告诉我你会怎么解决。"},
+  misfitLine: {en: "{approach} cannot do this on its own: {names}. {why} Tell me how you would solve this.", zh: "“{approach}”做不到这些，要另外想办法：{names}。{why}告诉我你会怎么解决。"},
+  cautionLine: {en: "{names}: {why} Tell me which of these applies to me, and what follows from it.", zh: "{names}：{why}告诉我，我的情况是哪一种，要怎么做。"},
   assumed: {en: "Everything else", zh: "其他部分先用这些"},
   assumedText: {en: "Start with these without asking me about each one:", zh: "先照这些做，不用一项一项问我："},
   tooEarly: {en: "Do not add microservices or Kubernetes. We do not need them at this size.", zh: "先不要加微服务或 Kubernetes，现在的规模用不到。"},

@@ -3,9 +3,9 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {loadMap} from "./load-map.mjs";
 
-const {mapConcepts, starterKinds, starterFeatures, starterLevels, starterSystems, starterLimits, starterClashes, howTo, promptText, ProjectPrompt} = loadMap();
+const {mapConcepts, starterKinds, starterFeatures, starterLevels, starterSystems, starterLimits, starterClashes, starterMisfits, howTo, howToAfter, promptText, ProjectPrompt} = loadMap();
 const english = value => typeof value === "string" ? value : value.en;
-const approaches = starterKinds.flatMap(k => k.approaches), ready = approaches.filter(a => a.choices);
+const approaches = starterKinds.flatMap(k => k.approaches);
 const allChoices = a => Object.values(a.choices).flat();
 const answers = (changes = {}) => ({approach: "full-stack", idea: "", users: "", features: [], wants: "", skip: "", level: "some", system: "windows", picks: {}, ...changes});
 const everything = starterFeatures.map(f => f.id);
@@ -19,7 +19,7 @@ function* pairs(value, path = "") {
 }
 
 test("every text exists in both languages, in the right language", () => {
-  for (const source of [starterKinds, starterFeatures, starterLevels, starterSystems, starterClashes, howTo, promptText]) {
+  for (const source of [starterKinds, starterFeatures, starterLevels, starterSystems, starterClashes, starterMisfits, howTo, howToAfter, promptText]) {
     for (const [path, {en, zh}] of pairs(source)) {
       assert.ok(en?.length && zh?.length, `missing language in ${path}`);
       assert.doesNotMatch(String(en), /[\u4e00-\u9fff]/, `Chinese inside English, ${path}`);
@@ -30,11 +30,11 @@ test("every text exists in both languages, in the right language", () => {
 
 test("kinds, approaches and features have their own id", () => {
   for (const list of [starterKinds, approaches, starterFeatures]) assert.equal(new Set(list.map(x => x.id)).size, list.length);
-  assert.ok(ready.length);
+  for (const k of starterKinds) assert.ok(k.features.every(id => everything.includes(id)), k.id);
 });
 
 test("every option on offer is on the map and says how to carry it out", () => {
-  for (const a of ready) for (const [id, offer, feature] of allChoices(a)) {
+  for (const a of approaches) for (const [id, offer, feature] of allChoices(a)) {
     assert.ok(offer.length, id);
     if (feature) assert.ok(everything.includes(feature), feature);
     for (const name of offer) {
@@ -50,15 +50,27 @@ test("every how-to and every rule names real options", () => {
   for (const c of starterClashes) for (const [id, name] of [...c.pair, c.better]) assert.ok(exists(id, name), `${id}: ${name}`);
 });
 
+test("every changed how-to and every misfit names something real", () => {
+  const isReal = ([id, name]) => id === "approach" ? approaches.some(a => a.id === name) : exists(id, name);
+  for (const after of howToAfter) {
+    assert.ok(isReal(after.when), after.when.join(": "));
+    for (const [id, options] of Object.entries(after.how)) for (const [name, changed] of Object.entries(options)) assert.ok(exists(id, name) && howTo[id][name] && changed.how, `${after.when.join(": ")}, ${id}: ${name}`);
+  }
+  for (const m of starterMisfits) {
+    for (const id of [...m.approaches, ...(m.better ? [m.better] : [])]) assert.ok(approaches.some(a => a.id === id), id);
+    for (const id of m.features) assert.ok(everything.includes(id), id);
+  }
+});
+
 test("a rule is only useful when its cause is decided first", () => {
-  for (const a of ready) {
+  for (const a of approaches) {
     const order = allChoices(a).map(([id]) => id);
     for (const l of starterLimits) if (order.includes(l.when[0]) && order.includes(l.concept)) assert.ok(order.indexOf(l.when[0]) < order.indexOf(l.concept), `${l.when[0]} comes after ${l.concept}`);
   }
 });
 
 test("the suggestions never clash, whatever features are chosen", () => {
-  for (const a of ready) for (let mask = 0; mask < 1 << everything.length; mask++) {
+  for (const a of approaches) for (let mask = 0; mask < 1 << everything.length; mask++) {
     const features = everything.filter((_, i) => mask & 1 << i);
     assert.deepEqual(ProjectPrompt.clashesOf(ProjectPrompt.choicesOf(answers({approach: a.id, features}))), [], features.join());
   }
@@ -71,6 +83,41 @@ test("the better option of a clash solves it", () => {
     const after = answers({features: everything, picks: {...picks, [clash.better[0]]: clash.better[1]}});
     assert.ok(!ProjectPrompt.clashesOf(ProjectPrompt.choicesOf(after)).includes(clash), clash.why.en);
   }
+});
+
+test("every approach can carry every feature, or says that it cannot", () => {
+  for (const a of approaches) for (const id of everything) {
+    const opened = a.choices.feature.some(([, , feature]) => feature === id), hasServer = a.choices.feature.length > 0;
+    const misfit = ProjectPrompt.misfitsOf(answers({approach: a.id, features: [id]})).some(m => m.better);
+    assert.notEqual(opened || (id === "payment" && hasServer), misfit, `${a.id}: ${id}`);
+  }
+});
+
+test("whatever is picked, the prompt is complete and never decides what depends on an open question", () => {
+  for (const a of approaches) for (const [id, offer] of allChoices(a)) for (const name of [...offer, "ask"]) for (const locale of ["zh-CN", "en"]) {
+    const given = answers({approach: a.id, features: everything, picks: {[id]: name}}), text = ProjectPrompt.first(given, locale), where = `${a.id}, ${id}: ${name}`;
+    assert.doesNotMatch(text, /undefined|\{\w+\}|\[object/, where);
+    if (locale === "en") assert.doesNotMatch(text, /[\u4e00-\u9fff]/, where);
+  }
+});
+
+test("a provider replaces our own server, and says how its parts are used", () => {
+  const app = split => answers({approach: "cross-platform", features: everything, picks: {"client-server-split": split}});
+  const provider = app("Backend as a service (BaaS)"), own = app("Separate frontend and API"), open = app("ask");
+  for (const id of ["backend-framework", "hosting", "data-access"]) assert.equal(valueOf(provider, id), undefined, id);
+  assert.equal(valueOf(provider, "authentication"), "Hosted login service");
+  assert.ok(ProjectPrompt.first(provider, "en").includes("row level security"));
+  assert.equal(valueOf(own, "backend-framework"), "NestJS");
+  assert.ok(ProjectPrompt.first(own, "en").includes("Keychain"));
+  assert.ok(!ProjectPrompt.first(own, "en").includes("row level security"));
+  for (const id of ["backend-framework", "hosting", "authentication", "database-type"]) assert.equal(valueOf(open, id), undefined, id);
+});
+
+test("what an approach cannot do is handed to the AI", () => {
+  const text = ProjectPrompt.first(answers({approach: "static", features: ["login", "payment"]}), "en");
+  assert.ok(text.includes("Generated pages cannot do this on its own: Sign in, Take payments."));
+  assert.ok(!text.includes("Payment provider"), "the details wait until it is solved");
+  assert.ok(ProjectPrompt.first(answers({approach: "native", features: ["payment"]}), "en").includes("Payment provider"));
 });
 
 test("a feature opens its choices, and only then", () => {

@@ -50,7 +50,7 @@ A concept is either a **choice to make** (such as database type, with the option
 
 To add a concept, copy a similar one, such as `authentication` in `concepts-backend.js`, fill in every part in both languages, and connect it to at least two others in `links.js`. Only list sources you opened, and set `checked` to the day you compared the card with them. A concept's `id` is part of its address, so it never changes.
 
-To make another approach ready, give it `choices` in `starters.js`. The first option of each choice is the suggestion. Every option on offer needs a sentence in `how-to.js`. These files refer to an option by its concept and its English name, such as `["hosting", "App platform (PaaS)"]`; after a rename, `npm test` says which places to update.
+To add an approach, give it `choices` in `starters.js`. The first option of each choice is the suggestion. Every option on offer needs a sentence in `how-to.js`; `howToAfter` in the same file changes that sentence after an earlier choice or in one approach. `fits.js` holds what goes together, and which features an approach cannot carry. These files refer to an option by its concept and its English name, such as `["hosting", "App platform (PaaS)"]`; after a rename, `npm test` says which places to update.
 
 The checks need [Node.js](https://nodejs.org/) and, once, `npm install`:
 
