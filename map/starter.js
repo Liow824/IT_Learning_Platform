@@ -3,7 +3,10 @@
 //   openConcept(id, opener)  opens the card of a concept
 function createStarter({el, button, text, t, locale, openConcept}) {
   const storageKey = "project-starter";
-  const empty = () => ({kind: starterKinds[0].id, approach: "full-stack", idea: "", users: "", features: ["login"], wants: "", skip: "", level: "some", system: "windows", picks: {}});
+  // features: null means not touched yet, so they follow the kind of project.
+  const empty = () => ({kind: starterKinds[0].id, approach: "full-stack", idea: "", users: "", features: null, wants: "", skip: "", level: "some", system: "windows", picks: {}});
+  const kindOf = approach => starterKinds.find(k => k.approaches.some(a => a.id === approach));
+  const complete = () => ({...answers, features: answers.features ?? kindOf(answers.approach).features});
   let answers = load(), openChoices = new Set(), version = "first";
 
   const nameOf = id => text(mapConcepts.find(c => c.id === id).name);
@@ -19,7 +22,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     if (starterLevels.some(l => l.id === saved.level)) clean.level = saved.level;
     if (starterSystems.some(s => s.id === saved.system)) clean.system = saved.system;
     if (Array.isArray(saved.features)) clean.features = starterFeatures.map(f => f.id).filter(id => saved.features.includes(id));
-    const kind = starterKinds.find(k => k.approaches.some(a => a.id === saved.approach && a.choices));
+    const kind = kindOf(saved.approach);
     if (kind) { clean.kind = kind.id; clean.approach = saved.approach; }
     if (saved.picks && typeof saved.picks === "object") clean.picks = saved.picks;
     return clean;
@@ -28,15 +31,15 @@ function createStarter({el, button, text, t, locale, openConcept}) {
 
   function render(root) {
     const page = el("div", "starter"), form = el("div", "starter-form");
-    const approachBox = el("div"), choiceBox = el("div"), preview = createPreview();
+    const approachBox = el("div"), featureList = el("div", "starter-checks"), choiceBox = el("div"), preview = createPreview();
     const refresh = () => { save(); preview.show(); };
     const refreshChoices = () => { refresh(); showChoices(); };
-    const refreshAll = () => { showApproaches(); refreshChoices(); };
+    const refreshAll = () => { showFeatures(); showApproaches(); refreshChoices(); };
 
     form.append(step(1, "starterDescribe", describe()), step(2, "starterApproach", approachBox), step(3, "starterChoices", choiceBox));
     page.append(form, preview.node);
     root.replaceChildren(page);
-    showApproaches(); showChoices(); preview.show();
+    showFeatures(); showApproaches(); showChoices(); preview.show();
 
     function step(n, title, ...content) {
       const box = el("section", "starter-step"), head = el("h2", "", t(title));
@@ -64,22 +67,26 @@ function createStarter({el, button, text, t, locale, openConcept}) {
         return field(key, select);
       };
       pair.append(chosen("level", starterLevels), chosen("system", starterSystems));
-      const features = el("fieldset", "starter-features"), list = el("div", "starter-checks");
-      starterFeatures.forEach(feature => {
-        const label = el("label", "starter-check"), box = el("input");
-        box.type = "checkbox"; box.value = feature.id; box.checked = answers.features.includes(feature.id);
-        box.addEventListener("change", () => {
-          answers.features = starterFeatures.map(f => f.id).filter(id => id === feature.id ? box.checked : answers.features.includes(id));
-          refreshChoices();
-        });
-        label.append(box, el("span", "", text(feature.name)));
-        list.append(label);
-      });
-      features.append(el("legend", "", t("starterFeatures")), list);
+      const features = el("fieldset", "starter-features");
+      features.append(el("legend", "", t("starterFeatures")), featureList);
       box.append(written("idea", "input", "starterIdeaHint"), written("users", "input", "starterUsersHint"), features,
         written("wants", "textarea", "starterWantsHint"), written("skip", "textarea", "starterSkipHint"), pair,
         button("clear-btn", t("starterClear"), () => { answers = empty(); openChoices.clear(); save(); render(root); }));
       return box;
+    }
+    function showFeatures() {
+      const ticked = complete().features;
+      featureList.replaceChildren(...starterFeatures.map(feature => {
+        const label = el("label", "starter-check"), box = el("input");
+        box.type = "checkbox"; box.value = feature.id; box.checked = ticked.includes(feature.id);
+        box.addEventListener("change", () => {
+          const before = complete().features;
+          answers.features = starterFeatures.map(f => f.id).filter(id => id === feature.id ? box.checked : before.includes(id));
+          refreshChoices();
+        });
+        label.append(box, el("span", "", text(feature.name)));
+        return label;
+      }));
     }
     function field(key, control) {
       const box = el("div", "starter-field"), label = el("label", "", t("starterField_" + key));
@@ -108,10 +115,8 @@ function createStarter({el, button, text, t, locale, openConcept}) {
           refreshAll();
           approachBox.querySelector(".starter-approach[aria-pressed=true]").focus();
         });
-        b.disabled = !a.choices;
         b.setAttribute("aria-pressed", String(chosen));
         b.append(el("strong", "", text(a.name)), el("span", "starter-what", text(a.what)), fact("colPick", a.pick), fact("colCost", a.cost));
-        if (!a.choices) b.append(el("span", "starter-later", t("starterLater")));
         list.append(b);
       });
       approachBox.replaceChildren(kinds, el("p", "starter-note", text(kind.example)), list);
@@ -124,25 +129,47 @@ function createStarter({el, button, text, t, locale, openConcept}) {
 
     // ---- 3 The choices ----
     function showChoices() {
-      const choices = ProjectPrompt.choicesOf(answers), nodes = [];
-      const settled = choices.filter(c => c.only && c.layer === "main");
+      // The toggle event comes a moment after opening, so a quick next key would find the part closed again.
+      choiceBox.querySelectorAll("details").forEach(details => note(details));
+      const choices = ProjectPrompt.choicesOf(complete()), nodes = [];
+      const settled = choices.filter(c => c.only && (c.layer === "main" || c.layer === "feature"));
       nodes.push(el("p", "starter-note", t("starterChoicesNote")));
+      ProjectPrompt.misfitsOf(complete()).forEach(misfit => nodes.push(misfitWarning(misfit)));
       ProjectPrompt.clashesOf(choices).forEach(clash => nodes.push(warning(clash)));
-      nodes.push(...choices.filter(c => !c.only && (c.layer === "main" || c.layer === "feature")).map(choice));
+      nodes.push(...choices.filter(c => !c.only && (c.layer === "main" || c.layer === "feature")).map(c => choice(c, choices)));
       if (settled.length) nodes.push(el("p", "starter-note settled", t("starterSettled", {list: settled.map(c => text(promptText.line).replace("{name}", nameOf(c.id)).replace("{rest}", optionName(c.id, c.value))).join(t("listSeparator"))})));
       const rest = choices.filter(c => !c.only && c.layer === "more"), more = el("details", "starter-more");
-      more.append(el("summary", "", t("starterMore", {n: rest.length})), ...rest.map(choice));
+      more.append(el("summary", "", t("starterMore", {n: rest.length})), ...rest.map(c => choice(c, choices)));
       remember(more, "more");
       nodes.push(more);
       choiceBox.replaceChildren(...nodes);
     }
     function remember(details, id) {
+      details.dataset.part = id;
       details.open = openChoices.has(id);
-      details.addEventListener("toggle", () => { if (details.open) openChoices.add(id); else openChoices.delete(id); });
+      details.addEventListener("toggle", () => { if (details.isConnected) note(details); });
+    }
+    function note(details) {
+      if (details.open) openChoices.add(details.dataset.part); else openChoices.delete(details.dataset.part);
     }
     function pick(id, value) {
       answers.picks[id] = value;
       refreshChoices();
+    }
+
+    function misfitWarning(misfit) {
+      const box = el("div", "starter-warning"), names = misfit.features.map(id => text(starterFeatures.find(f => f.id === id).name)).join(t("listSeparator"));
+      box.setAttribute("role", "status");
+      box.append(el("strong", "", t(misfit.better ? "starterMisfit" : "starterCaution", {names})), el("p", "", text(misfit.why)));
+      if (misfit.better) {
+        const kind = kindOf(misfit.better), better = kind.approaches.find(a => a.id === misfit.better);
+        box.append(button("entry-btn", t("starterSwitch", {name: text(better.name)}), () => {
+          answers.kind = kind.id; answers.approach = better.id;
+          refreshAll();
+          approachBox.querySelector(".starter-approach[aria-pressed=true]").focus();
+        }));
+      }
+      return box;
     }
 
     function warning(clash) {
@@ -153,7 +180,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
       return box;
     }
 
-    function choice(c) {
+    function choice(c, choices) {
       const concept = mapConcepts.find(x => x.id === c.id), box = el("details", "starter-choice"), head = el("summary"), list = el("div", "starter-options");
       box.dataset.choice = c.id;
       box.style.setProperty("--accent", mapRegions.find(r => r.id === concept.region).accent);
@@ -170,7 +197,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
       c.offer.forEach((name, i) => {
         const o = ProjectPrompt.optionOf(c.id, name), title = el("strong", "", text(o.name));
         if (i === 0) title.append(el("small", "", t("starterSuggested")));
-        list.append(radio(name, title, el("span", "starter-what", text(o.what)), fact("colPick", o.pick), fact("colCost", o.cost), fact("starterHow", howTo[c.id][name].how)));
+        list.append(radio(name, title, el("span", "starter-what", text(o.what)), fact("colPick", o.pick), fact("colCost", o.cost), fact("starterHow", ProjectPrompt.howOf({id: c.id, value: name}, choices, answers).how)));
       });
       if (c.layer !== "more") list.append(radio("ask", el("strong", "", t("starterAsk")), el("span", "starter-what", t("starterAskWhat"))));
       const card = button("mini-btn", t("starterCard"), () => openConcept(c.id, card));
@@ -208,7 +235,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     function show() {
       versions.forEach(([id, b]) => b.setAttribute("aria-pressed", String(id === version)));
       note.textContent = t("starterVersionNote_" + version);
-      body.textContent = ProjectPrompt[version](answers, locale());
+      body.textContent = ProjectPrompt[version](complete(), locale());
       said.textContent = "";
     }
     return {node, show};

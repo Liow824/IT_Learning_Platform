@@ -98,14 +98,50 @@ test("the second prompt is for a new conversation", async () => {
   assert.ok((await prompt()).includes("# 进度摘要"));
 });
 
-test("approaches that are not ready are shown but cannot be chosen", async () => {
+test("every approach of every kind can be chosen, and the prompt follows", async () => {
   await open("#start");
-  assert.equal(await page.locator(".starter-approach:not(:disabled)").count(), 1);
+  const seen = new Set();
   for (const tab of await page.locator(".starter-form .starter-kinds .tab").all()) {
     await tab.click();
-    assert.ok(await page.locator(".starter-approach").count() >= 2);
+    const count = await page.locator(".starter-approach").count();
+    assert.ok(count >= 2);
+    for (let i = 0; i < count; i++) {
+      const card = page.locator(".starter-approach").nth(i), name = await card.locator("strong").innerText();
+      await card.click();
+      assert.equal(await card.getAttribute("aria-pressed"), "true", name);
+      assert.ok((await prompt()).includes(`方案：${name}。`), name);
+      assert.equal(await page.locator(".starter-warning").count(), 0, name);
+      seen.add(await prompt());
+    }
   }
-  assert.ok((await prompt()).includes("全栈一体"));
+  assert.equal(seen.size, 14);
+});
+
+test("the ticked features follow the kind of project until they are changed", async () => {
+  await open("#start");
+  const login = page.locator('.starter-check input[value="login"]');
+  const choose = async (kind, approach) => {
+    await page.locator(".starter-form .starter-kinds .tab").nth(kind).click();
+    await page.locator(".starter-approach").nth(approach).click();
+  };
+  assert.ok(await login.isChecked());
+  await choose(1, 0);
+  assert.ok(!await login.isChecked());
+  await login.check();
+  await choose(4, 0);
+  assert.ok(await login.isChecked());
+});
+
+test("a feature the approach cannot do is pointed out, with an approach that can", async () => {
+  await open("#start");
+  await page.locator(".starter-form .starter-kinds .tab").nth(1).click();
+  await page.locator(".starter-approach").first().click();
+  await page.check('.starter-check input[value="login"]');
+  assert.ok((await page.locator(".starter-warning").innerText()).includes("登录"));
+  await page.click(".starter-warning .entry-btn");
+  assert.equal(await page.locator(".starter-warning").count(), 0);
+  assert.ok((await prompt()).includes("方案：全栈一体。"));
+  assert.ok(await page.locator('.starter-check input[value="login"]').isChecked());
 });
 
 test("a card opened from a choice returns to the project", async () => {

@@ -35,6 +35,18 @@ const ProjectPrompt = (() => {
     return starterClashes.filter(clash => clash.pair.every(has));
   }
 
+  // How to carry out a choice: {how, check}. An earlier choice or the approach can change it.
+  function howOf(choice, choices, answers) {
+    const isDecided = ([id, name]) => id === "approach" ? answers.approach === name : choices.some(c => c.id === id && c.value === name);
+    return Object.assign({}, howTo[choice.id][choice.value], ...howToAfter.filter(after => isDecided(after.when)).map(after => after.how[choice.id]?.[choice.value]));
+  }
+
+  // The features this approach cannot do, or only under a condition: [{features: [ids], better, why}].
+  const misfitsOf = answers => starterMisfits
+    .filter(m => m.approaches.includes(answers.approach))
+    .map(m => ({...m, features: m.features.filter(id => answers.features.includes(id))}))
+    .filter(m => m.features.length);
+
   const lines = value => value.split("\n").map(line => line.trim()).filter(Boolean);
   const numbered = list => list.map((line, i) => `${i + 1}. ${line}`);
   const bullets = list => list.map(line => `- ${line}`);
@@ -43,20 +55,23 @@ const ProjectPrompt = (() => {
     const text = value => textOf(value, locale), t = (key, values = {}) => text(promptText[key]).replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
     const choices = choicesOf(answers), approach = approaches.find(a => a.id === answers.approach);
     const features = starterFeatures.filter(f => answers.features.includes(f.id));
+    // What the approach cannot do has to be solved first, so its details would only confuse.
+    const misfits = misfitsOf(answers), possible = features.filter(f => !misfits.some(m => m.better && m.features.includes(f.id)));
     const nameOf = c => text(conceptOf(c.id).name), optionName = c => text(optionOf(c.id, c.value).name);
-    const describe = c => t("decidedLine", {name: nameOf(c), option: optionName(c), how: text(howTo[c.id][c.value].how)});
+    const describe = c => t("decidedLine", {name: nameOf(c), option: optionName(c), how: text(howOf(c, choices, answers).how)});
     const wasChanged = c => c.layer === "more" && c.value !== c.offer[0];
     const decided = choices.filter(c => c.value !== "ask" && c.layer !== "settled" && (c.layer !== "more" || wasChanged(c)));
     const assumed = choices.filter(c => c.layer === "more" && !wasChanged(c));
 
     const open = [
       ...choices.filter(c => c.value === "ask").map(c => t("askLine", {name: nameOf(c), options: c.offer.map(name => text(optionOf(c.id, name).name)).join(t("separator"))})),
-      ...features.filter(f => f.ask).map(f => t("line", {name: text(f.ask.name), rest: text(f.ask.how)})),
+      ...possible.filter(f => f.ask).map(f => t("line", {name: text(f.ask.name), rest: text(f.ask.how)})),
+      ...misfits.map(m => t(m.better ? "misfitLine" : "cautionLine", {approach: text(approach.name), names: features.filter(f => m.features.includes(f.id)).map(f => text(f.name)).join(t("separator")), why: text(m.why)})),
       ...clashesOf(choices).map(clash => t("clashLine", {names: clash.pair.map(([id, name]) => text(optionOf(id, name).name)).join(t("and")), why: text(clash.why)}))
     ];
     const checks = [...new Set([
-      ...choices.map(c => howTo[c.id]?.[c.value]?.check).filter(Boolean).map(text),
-      ...features.filter(f => f.check).map(f => text(f.check))
+      ...choices.filter(c => c.value !== "ask").map(c => howOf(c, choices, answers).check).filter(Boolean).map(text),
+      ...possible.filter(f => f.check).map(f => text(f.check))
     ])];
     const wants = [...lines(answers.wants), ...features.map(f => text(f.line))];
 
@@ -72,7 +87,7 @@ const ProjectPrompt = (() => {
         ...(lines(answers.skip).length ? ["", t("skip"), ...bullets(lines(answers.skip))] : [])
       ]],
       [t("decided"), [
-        t("approach", {name: text(approach.name), what: text(approach.what)}), ...choices.filter(c => c.layer === "settled").map(c => text(howTo[c.id][c.value].how)), "",
+        t("approach", {name: text(approach.name), what: text(approach.what)}), ...choices.filter(c => c.layer === "settled").map(c => text(howOf(c, choices, answers).how)), ...(approach.note ? [text(approach.note)] : []), "",
         ...bullets(decided.map(describe))
       ]],
       ...(open.length ? [[t("open"), [t("openText"), "", ...bullets(open)]]] : []),
@@ -94,5 +109,5 @@ const ProjectPrompt = (() => {
     return `${text("continueText")}\n\n${write([...sections(answers, locale).slice(0, -1), [text("summary"), [text("summaryText")]]])}`;
   }
 
-  return {choicesOf, clashesOf, optionOf, first, next};
+  return {choicesOf, clashesOf, misfitsOf, howOf, optionOf, first, next};
 })();

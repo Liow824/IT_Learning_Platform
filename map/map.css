@@ -256,11 +256,9 @@
 .starter-note {margin:10px 0 14px; font-size:.88rem; line-height:1.6; color:var(--quiet);}
 .starter-approaches {display:grid; grid-template-columns:minmax(0,1fr); gap:10px;}
 .starter-approach {display:grid; gap:6px; padding:15px 17px; border:1px solid var(--chip-line); border-radius:14px; background:var(--panel); color:var(--text); font:inherit; text-align:left; cursor:pointer;}
-.starter-approach:hover:not(:disabled) {border-color:#60a5fa; background:var(--chip);}
+.starter-approach:hover {border-color:#60a5fa; background:var(--chip);}
 .starter-approach[aria-pressed=true] {border-color:#60a5fa; background:var(--chip-hover); box-shadow:0 0 0 1px #60a5fa;}
-.starter-approach:disabled {border-style:dashed; background:none; cursor:default;}
 .starter-approach strong {font-size:1.05rem;}
-.starter-later {justify-self:start; padding:2px 8px; border-radius:6px; background:#1b2840; color:var(--quiet); font-size:.8rem;}
 .starter-what {font-size:.92rem; line-height:1.55; color:var(--soft);}
 .starter-fact {display:grid; grid-template-columns:5.8em minmax(0,1fr); gap:8px; font-size:.86rem; line-height:1.55; color:var(--soft);}
 .starter-fact b {font-weight:400; color:var(--quiet);}
