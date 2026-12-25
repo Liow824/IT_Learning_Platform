@@ -90,13 +90,14 @@ const mapRegions = [
 ];
 
 // The six stages of a software project, in the same order as the How to Learn page.
+// "places" are the regions and concepts that page points to; many more concepts name the stage themselves.
 const mapStages = [
-  {id: "requirements", name: {en: "Requirements", zh: "需求分析"}},
-  {id: "design", name: {en: "Design", zh: "设计"}},
-  {id: "implementation", name: {en: "Implementation", zh: "开发实现"}},
-  {id: "testing", name: {en: "Testing", zh: "测试"}},
-  {id: "deployment", name: {en: "Deployment", zh: "部署"}},
-  {id: "operation", name: {en: "Operation & Maintenance", zh: "运维与维护"}}
+  {id: "requirements", name: {en: "Requirements", zh: "需求分析"}, places: ["concept-domain-modelling", "concept-ai-brief"]},
+  {id: "design", name: {en: "Design", zh: "设计"}, places: ["region-language", "region-framework", "region-architecture", "region-database"]},
+  {id: "implementation", name: {en: "Implementation", zh: "开发实现"}, places: ["region-language", "region-framework", "region-backend", "region-database"]},
+  {id: "testing", name: {en: "Testing", zh: "测试"}, places: ["region-quality", "concept-ai-review"]},
+  {id: "deployment", name: {en: "Deployment", zh: "部署"}, places: ["region-deployment"]},
+  {id: "operation", name: {en: "Operation & Maintenance", zh: "运维与维护"}, places: ["concept-monitoring", "concept-debugging", "concept-dependency-security"]}
 ];
 
 // Filled by the concepts-*.js files, one file per region.

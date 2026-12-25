@@ -287,7 +287,7 @@
     .learn-section {background:rgba(16,24,39,.8);border:1px solid rgba(148,163,184,.12);border-radius:20px;padding:20px;box-shadow:var(--shadow);}
     .learn-heading {font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:#a9b7cb;margin:0 0 14px;font-weight:700;}
     .learn-lead {color:#bac7da;font-size:.93rem;line-height:1.6;margin:14px 0 10px;}
-    .learn-section > .learn-lead:first-of-type {margin-top:0;}
+    .learn-heading + .learn-lead {margin-top:0;}
     .learn-note {color:var(--muted);font-size:.86rem;line-height:1.6;margin:14px 0 0;}
     .learn-grid {display:grid;gap:12px;}
     .learn-grid.three {grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -303,10 +303,12 @@
     .lifecycle {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
     .stage-number,.component-number {display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:7px;background:#1b2840;color:#e5eefb;font-size:.75rem;font-weight:800;margin-bottom:8px;}
     .stage .stage-meta {color:#b6c3d6;font-size:.84rem;}
+    .stage-places {display:flex;flex-wrap:wrap;gap:6px;}
+    #pagePlace:not(:empty) {margin-top:12px;}
     .layer-stack {display:grid;gap:8px;}
-    .layer:nth-child(1) {border-left:3px solid #c084fc;}
-    .layer:nth-child(2) {border-left:3px solid #22d3ee;}
-    .layer:nth-child(3) {border-left:3px solid #4ade80;}
+    .layer:nth-child(1) {border-left:3px solid #22d3ee;}
+    .layer:nth-child(2) {border-left:3px solid #60a5fa;}
+    .layer:nth-child(3) {border-left:3px solid #cbd5e1;}
     .layer .layer-examples {color:#e5eefb;font-weight:600;margin-bottom:4px;}
     .start-actions {display:flex;flex-wrap:wrap;gap:10px;}
     .start-btn {text-align:left;border:1px solid #34445f;background:#17263c;color:var(--text);border-radius:12px;padding:12px 16px;cursor:pointer;font:inherit;min-width:220px;}
@@ -353,6 +355,7 @@
       <div class="subtitle">
         Explore programming languages by area, compare their differences, and discover the technologies connected to each language.
       </div>
+      <div id="pagePlace"></div>
     </div>
 
     <div id="page-map" class="page" hidden></div>
@@ -1905,31 +1908,33 @@
         lifecycleTitle: "The software project lifecycle",
         lifecycleLead: "Every software project moves through these stages. Knowing them tells you why each technology exists and when you will need it.",
         stages: [
-          ["Requirements", "Decide what the system must do, and for whom.", "User stories, scope, acceptance criteria", "Engineering fundamentals, domain modelling"],
-          ["Design", "Decide how the system is structured: architecture, data model, APIs, and which languages and frameworks to use.", "Architecture diagram, data model, API contract", "Programming languages, frameworks & architecture, databases"],
-          ["Implementation", "Write the frontend, backend and database code.", "Source code, code reviews", "Programming languages, frameworks, backend, databases"],
-          ["Testing", "Check that the system works correctly and safely.", "Unit, integration and end-to-end tests", "Testing, debugging, security"],
-          ["Deployment", "Build, package and release the software to users.", "CI/CD pipeline, hosting, containers", "DevOps & deployment"],
-          ["Operation & Maintenance", "Monitor, fix problems, upgrade dependencies and add features, which leads back to new requirements.", "Logs, monitoring, bug fixes, releases", "DevOps, debugging, security"]
+          ["Requirements", "Decide what the system must do, and for whom.", "User stories, scope, acceptance criteria"],
+          ["Design", "Decide how the system is structured: architecture, data model, APIs, and which languages and frameworks to use.", "Architecture diagram, data model, API contract"],
+          ["Implementation", "Write the frontend, backend and database code.", "Source code, code reviews"],
+          ["Testing", "Check that the system works correctly and safely.", "Unit, integration and end-to-end tests"],
+          ["Deployment", "Build, package and release the software to users.", "CI/CD pipeline, hosting, containers"],
+          ["Operation & Maintenance", "Monitor, fix problems, upgrade dependencies and add features, which leads back to new requirements.", "Logs, monitoring, bug fixes, releases"]
         ],
         stageLabels: {output: "Typical outputs", knowledge: "Knowledge involved"},
-        crossCutting: "In practice the stages overlap, and many teams repeat them in short iterations. Security, testing, debugging and AI-assisted engineering run through every stage.",
+        crossCutting: "In practice the stages overlap, and many teams repeat them in short iterations. Security, testing, debugging and working with AI run through every stage.",
         layersTitle: "Where things sit: three layers",
         layers: [
           ["Layer 3 · Framework & Ecosystem", "Flutter, React, Next.js, Spring Boot, ASP.NET Core", "How to build software with existing tools"],
           ["Layer 2 · Programming Language", "Dart, Java, JavaScript, C#, Python", "Syntax, how the language runs, its special features"],
           ["Layer 1 · Engineering Fundamentals", "OOP, data structures, concurrency, networking, databases, design patterns", "Knowledge that carries across every language and framework"]
         ],
-        layersNote: "Learn the lower layers once, and switching the layer above becomes much cheaper.",
+        layersNote: "Learn the lower layers once, and switching the layer above becomes much cheaper. The whole map is arranged differently: a choice higher up affects what comes below it, so programming languages are at the top. Fundamentals apply to every layer, so they stand outside that order.",
         askTitle: "Six questions to ask about any technology",
         ask: ["What is it?", "What problem does it solve?", "When should it be used?", "When should it not be used?", "What are its drawbacks?", "How do I verify it works correctly?"],
-        askNote: "Questions 4 and 5 separate someone who only uses a technology from someone who understands it.",
+        askNote: "Questions 4 and 5 separate someone who only uses a technology from someone who understands it. Every card on the whole map answers all six.",
         startTitle: "Start here",
         startLead: "See the whole map first, then open the part you need.",
-        startMap: "See every part of a project and how the parts connect",
-        startTours: "Follow one example from the screen to the database",
-        startLanguage: "Explore languages by area",
-        startComponents: "Compare what each language is made of"
+        start: {
+          map: "See every part of a project and how the parts connect",
+          tours: "Follow one example from the screen to the database",
+          language: "Explore languages by area",
+          components: "Compare what each language is made of"
+        }
       },
       zh: {
         intro: "IT Learning Platform 是一张自上而下的软件工程学习地图。不必逐一精通每项技术，而是先看清全貌：有哪些东西、各种选择有什么区别、这些区别为什么重要。然后只在需要的地方深入。",
@@ -1946,31 +1951,33 @@
         lifecycleTitle: "软件项目生命周期",
         lifecycleLead: "每个软件项目都会经历这些阶段。了解它们，你就知道每项技术为什么存在、什么时候会用到。",
         stages: [
-          ["需求分析", "确定系统需要做什么、为谁而做。", "用户故事、范围、验收标准", "软件工程基础、领域建模"],
-          ["设计", "确定系统的结构：架构、数据模型、API，以及使用哪些语言和框架。", "架构图、数据模型、API 约定", "编程语言、框架与架构、数据库"],
-          ["开发实现", "编写前端、后端与数据库代码。", "源代码、代码审查", "编程语言、框架、后端、数据库"],
-          ["测试", "确认系统运行正确且安全。", "单元测试、集成测试、端到端测试", "测试、调试、安全"],
-          ["部署", "构建、打包并把软件发布给用户。", "CI/CD 流水线、托管、容器", "DevOps 与部署"],
-          ["运维与维护", "监控、修复问题、升级依赖并增加功能，从而带出新的需求。", "日志、监控、缺陷修复、版本发布", "DevOps、调试、安全"]
+          ["需求分析", "确定系统需要做什么、为谁而做。", "用户故事、范围、验收标准"],
+          ["设计", "确定系统的结构：架构、数据模型、API，以及使用哪些语言和框架。", "架构图、数据模型、API 约定"],
+          ["开发实现", "编写前端、后端与数据库代码。", "源代码、代码审查"],
+          ["测试", "确认系统运行正确且安全。", "单元测试、集成测试、端到端测试"],
+          ["部署", "构建、打包并把软件发布给用户。", "CI/CD 流水线、托管、容器"],
+          ["运维与维护", "监控、修复问题、升级依赖并增加功能，从而带出新的需求。", "日志、监控、缺陷修复、版本发布"]
         ],
         stageLabels: {output: "常见产出", knowledge: "涉及知识"},
-        crossCutting: "实际工作中各阶段会互相重叠，很多团队会以短周期反复迭代。安全、测试、调试与 AI 辅助开发贯穿每一个阶段。",
+        crossCutting: "实际工作中各阶段会互相重叠，很多团队会以短周期反复迭代。安全、测试、调试和与 AI 协作贯穿每一个阶段。",
         layersTitle: "知识的位置：三个层次",
         layers: [
           ["第 3 层 · 框架与生态", "Flutter、React、Next.js、Spring Boot、ASP.NET Core", "如何利用现有工具开发软件"],
           ["第 2 层 · 编程语言", "Dart、Java、JavaScript、C#、Python", "语言语法、运行机制、特有功能"],
           ["第 1 层 · 工程基础", "OOP、数据结构、并发、网络、数据库、设计模式", "跨语言、跨框架的通用技术知识"]
         ],
-        layersNote: "底层知识只需学一次，之后更换上层的语言或框架会容易得多。",
+        layersNote: "底层知识只需学一次，之后更换上层的语言或框架会容易得多。全景地图的排法不一样：上面的选择会影响下面，所以编程语言排在最上面；工程基础每一层都用得到，所以不排在顺序里。",
         askTitle: "面对任何技术都要问的六个问题",
         ask: ["它是什么？", "它解决了什么问题？", "在什么情况下使用？", "在什么情况下不应该使用？", "它有什么缺点？", "我如何验证它的实现是正确的？"],
-        askNote: "第 4 和第 5 个问题，能区分只会使用技术的人和真正理解技术的人。",
+        askNote: "第 4 和第 5 个问题，能区分只会使用技术的人和真正理解技术的人。全景地图上的每张卡片，都会回答这六个问题。",
         startTitle: "从这里开始",
         startLead: "先看整张地图，再打开你需要的部分。",
-        startMap: "看清一个项目有哪些部分，怎么连在一起",
-        startTours: "跟着一个例子，从画面走到数据库",
-        startLanguage: "按领域探索编程语言",
-        startComponents: "比较每门语言的组成部分"
+        start: {
+          map: "看清一个项目有哪些部分，怎么连在一起",
+          tours: "跟着一个例子，从画面走到数据库",
+          language: "按领域探索编程语言",
+          components: "比较每门语言的组成部分"
+        }
       }
     };
     // The map pages need the files in the "map" folder. When they are missing, the older pages still work.
@@ -1985,8 +1992,8 @@
       {id:"tours", fromMap:true, en:"Example Routes", zh:"实战路线", subEn:"Follow a small online shop and see when each concept comes into play.", subZh:"跟着一家小网店走一遍，看每个概念在什么时候出场。"},
       {id:"terms", fromMap:true, en:"Look Up a Word", zh:"名词查询", subEn:"The AI used a word you don't know? Find out what it means and which part of a project it belongs to.", subZh:"看不懂 AI 说的词？在这里查它是什么、属于项目的哪个部分。"},
       {id:"learn", en:"How to Learn", zh:"学习方法", subEn:"A top-down way to learn software engineering: see the whole map first, then go deep where it matters.", subZh:"自上而下学习软件工程：先看清整张地图，再在重要的地方深入。"},
-      {id:"language", en:"Language", zh:"编程语言", subEn:"Explore programming languages by area, compare their differences, and discover the technologies connected to each language.", subZh:"按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。"},
-      {id:"components", en:"Language Differences", zh:"语言差异", subEn:"Every programming language is built from the same nine components. Pick a language to see how it fills in each one.", subZh:"每门编程语言都由相同的九个部分组成。选择一门语言，看看它在每个部分的具体做法。"}
+      {id:"language", region:"language", en:"Language", zh:"编程语言", subEn:"Explore programming languages by area, compare their differences, and discover the technologies connected to each language.", subZh:"按领域探索编程语言，比较它们的区别，并了解与各语言相关的技术。"},
+      {id:"components", region:"language", en:"Language Differences", zh:"语言差异", subEn:"Every programming language is built from the same nine components. Pick a language to see how it fills in each one.", subZh:"每门编程语言都由相同的九个部分组成。选择一门语言，看看它在每个部分的具体做法。"}
     ].filter(p=>hasMap||!p.fromMap);
     // ---- Page: Language Components (what every programming language is made of) ----
     // Each component keeps a fixed position; the language picker only swaps the per-language text.
@@ -2190,6 +2197,7 @@
     let cardEntries = 0;                      // steps added to the browser history since the card left its page; 0 if unknown
     const mapPages = hasMap ? createMapPages({
       el, button, go, languages, languageText:zhData, locale:()=>locale,
+      pagesAbout:region=>pages.filter(p=>p.region===region).map(p=>pageButton(p.id)),
       dialogOpen:()=>dialog.open,
       returnFocusTo:node=>{lastLanguageButton=node;},
       showLanguage(lang,back){showLanguage(lang);if(back)dialogContent.prepend(button("back-btn",back.label,back.action));},
@@ -2275,6 +2283,7 @@
       document.querySelector(".subtitle").textContent=locale==="zh-CN"?page.subZh:page.subEn;
       document.title=pageLabel(page)+" – IT Learning Platform";
       renderPageMenu();
+      byId("pagePlace").replaceChildren(...hasMap&&page.region?[button("entry-btn",MapLogic.textOf(mapText.onTheMap,locale),()=>go("#region-"+page.region))]:[]);
       if(activePage==="learn")renderLearn();
       if(activePage==="components")renderComponents();
       if(page.fromMap)mapPages.render(byId("page-"+activePage),pageRoute);else mapPages?.leave();
@@ -2293,6 +2302,11 @@
     document.addEventListener("click",e=>{if(!pageMenu.hidden&&!e.target.closest(".page-switcher"))setMenuOpen(false);});
 
     // ---- How to Learn page ----
+    function pageButton(id){
+      const b=button("start-btn",undefined,()=>showPage(id)),t=locale==="zh-CN"?learnContent.zh:learnContent.en;
+      b.append(el("strong","",pageLabel(pages.find(p=>p.id===id))),el("small","",t.start[id]));
+      return b;
+    }
     function learnSection(title){const s=el("section","learn-section");s.append(el("h2","learn-heading",title));return s;}
     function renderLearn(){
       const t=locale==="zh-CN"?learnContent.zh:learnContent.en,root=byId("page-learn");
@@ -2309,11 +2323,15 @@
 
       const life=learnSection(t.lifecycleTitle),stages=el("ol","lifecycle");
       life.append(el("p","learn-lead",t.lifecycleLead));
-      t.stages.forEach(([name,what,output,knowledge],i)=>{
+      t.stages.forEach(([name,what,output],i)=>{
         const li=el("li","stage");
         li.append(el("span","stage-number",String(i+1).padStart(2,"0")),el("h3","",name),el("p","",what),
-          el("div","category-label",t.stageLabels.output),el("p","stage-meta",output),
-          el("div","category-label",t.stageLabels.knowledge),el("p","stage-meta",knowledge));
+          el("div","category-label",t.stageLabels.output),el("p","stage-meta",output));
+        if(hasMap){
+          const places=el("div","stage-places");
+          places.append(...mapStages[i].places.map(mapPages.placeButton));
+          li.append(el("div","category-label",t.stageLabels.knowledge),places);
+        }
         stages.append(li);
       });
       life.append(stages,el("p","learn-note",t.crossCutting));
@@ -2326,10 +2344,7 @@
       t.ask.forEach(q=>list.append(el("li","",q)));ask.append(list,el("p","learn-note",t.askNote));
 
       const start=learnSection(t.startTitle),actions=el("div","start-actions");
-      [["map",t.startMap],["tours",t.startTours],["language",t.startLanguage],["components",t.startComponents]].filter(([id])=>pageIds.includes(id)).forEach(([id,text])=>{
-        const p=pages.find(x=>x.id===id),b=button("start-btn",undefined,()=>showPage(id));
-        b.append(el("strong","",pageLabel(p)),el("small","",text));actions.append(b);
-      });
+      actions.append(...["map","tours","language","components"].filter(id=>pageIds.includes(id)).map(pageButton));
       start.append(el("p","learn-lead",t.startLead),actions);
 
       root.append(why,path,life,layers,ask,start);

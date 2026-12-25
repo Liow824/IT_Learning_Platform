@@ -7,6 +7,7 @@
 //   dialogOpen()          whether a dialog is in front of the page
 //   showLanguage(language, back), showTechnology(language, technology)   the older dialogs
 //   languages, languageText   the language catalogue
+//   pagesAbout(region)    buttons for the older pages that belong to a region
 function createMapPages(app) {
   const {el, button, go} = app;
   const text = value => MapLogic.textOf(value, app.locale());
@@ -98,8 +99,16 @@ function createMapPages(app) {
       tiles.append(b);
     });
 
-    page.append(tabs, head, tiles, regionLinks(id), neighbours(region));
+    page.append(tabs, head, tiles, ...olderPages(id), regionLinks(id), neighbours(region));
     root.replaceChildren(page);
+  }
+
+  function olderPages(id) {
+    const buttons = app.pagesAbout(id), box = el("section", "region-links"), list = el("div", "start-actions");
+    if (!buttons.length) return [];
+    list.append(...buttons);
+    box.append(el("h3", "", t("olderPages")), list);
+    return [box];
   }
 
   // The way back, followed by the pages next to this one.
@@ -295,6 +304,13 @@ function createMapPages(app) {
           {label: t("backToCard", {name: text(from.name)}), action: () => pages.openCard(id)})
       }, conceptById(id), marked && MapLogic.textOf(marked, "en")));
       marked = null;
+    },
+    // A button to one place on the map, such as "region-backend" or "concept-caching", for the pages outside it.
+    placeButton(place) {
+      const region = mapRegions.find(r => place === `region-${r.id}`), concept = mapConcepts.find(c => place === `concept-${c.id}`);
+      const b = button("mini-btn dot place", text((region ?? concept).name), () => region ? openRegion(region.id) : openConcept(concept.id, b));
+      b.style.setProperty("--accent", (region ?? regionOf(concept.id)).accent);
+      return b;
     },
     // Where a tool of the language catalogue is explained on the map, if it is there.
     placeOf(name) {

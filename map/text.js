@@ -29,6 +29,7 @@ const mapText = {
 
   // One region
   regionTabs: {en: "Regions", zh: "领域"},
+  olderPages: {en: "Every language in detail", zh: "每一种语言的详细资料"},
   regionLinks: {en: "How it connects to other regions", zh: "和其他领域的关系"},
   bandNote: {en: "It has no fixed place in the order. It applies to every layer.", zh: "它不排在先后顺序里，每一层都用得到。"},
   previousLayer: {en: "Previous layer: {name}", zh: "上一层：{name}"},

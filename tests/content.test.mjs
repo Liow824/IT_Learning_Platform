@@ -124,6 +124,14 @@ test("every route walks through real concepts, each once", () => {
   }
 });
 
+test("every project stage leads to real places on the map", () => {
+  const places = new Set([...mapRegions.map(r => `region-${r.id}`), ...mapConcepts.map(c => `concept-${c.id}`)]);
+  for (const stage of mapStages) {
+    assert.ok(stage.places.length, `${stage.id} leads nowhere`);
+    stage.places.forEach(p => assert.ok(places.has(p), `${stage.id}: unknown place ${p}`));
+  }
+});
+
 test("cards not checked for a year are pointed out", t => {
   const yearAgo = new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().slice(0, 10);
   const old = mapConcepts.filter(c => c.detail.checked < yearAgo).map(c => c.id);

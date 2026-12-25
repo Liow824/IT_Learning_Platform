@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {loadMap} from "../load-map.mjs";
 import {address, card, hash, open, page, title, visiblePage} from "./open-page.mjs";
 
-const {mapRegions, mapConcepts, mapLinks} = loadMap();
+const {mapRegions, mapStages, mapConcepts, mapLinks} = loadMap();
 const chip = id => page.locator(`#page-map .board [data-concept="${id}"]`);
 
 // ---- Pages and addresses ----
@@ -141,6 +141,49 @@ test("a region page explains each connection to other regions", async () => {
 });
 
 // ---- Older pages lead to the map ----
+
+// ---- The older pages ----
+
+test("the language region leads to the details of every language", async () => {
+  await open("#region-language");
+  for (const [id, name] of [["language", "编程语言"], ["components", "语言差异"]]) {
+    await page.locator("#page-map .start-btn", {has: page.locator(`strong >> text="${name}"`)}).click();
+    assert.equal(await hash(), `#${id}`);
+    await page.goBack();
+  }
+  await page.goto(`${address}#region-framework`);
+  assert.equal(await page.locator("#page-map .start-btn").count(), 0, "only the language region has these pages");
+});
+
+test("the pages about languages lead back to their layer on the map", async () => {
+  await open("#language");
+  for (const id of ["language", "components"]) {
+    await page.goto(`${address}#${id}`);
+    await page.locator(".header >> text=在全景地图上看").click();
+    assert.equal(await hash(), "#region-language");
+  }
+  assert.equal(await page.locator(".header >> text=在全景地图上看").count(), 0, "not needed on the map itself");
+});
+
+for (const locale of ["zh-CN", "en"]) {
+  test(`every project stage in How to Learn leads to its places on the map (${locale})`, async () => {
+    await open("#learn", {locale});
+    const places = page.locator("#page-learn .stage .place");
+    assert.equal(await page.locator("#page-learn .stage", {has: page.locator(".place")}).count(), mapStages.length);
+    for (let i = 0; i < await places.count(); i++) {
+      const name = await places.nth(i).innerText();
+      await places.nth(i).click();
+      if (await card().count()) {
+        assert.equal(await title(), name);
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => location.hash === "#learn");
+      } else {
+        assert.equal(await page.locator("#page-map .region-head h2").innerText(), name);
+        await page.goBack();
+      }
+    }
+  });
+}
 
 test("a tool in the language catalogue leads to its place on the map", async () => {
   await open("#language");
