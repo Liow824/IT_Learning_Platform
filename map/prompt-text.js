@@ -16,10 +16,10 @@ const promptText = {
   and: {en: " and ", zh: "和"},
   missing: {en: "I have not written this down yet. Ask me first.", zh: "我还没写，请先问我。"},
 
-  role: {en: "Your role", zh: "你的角色"},
-  roleText: {
-    en: "You are an experienced engineer guiding me through a project. {level}\nYou cannot see my computer or my project files, only what I paste here. I create the files and run the commands.",
-    zh: "你是带我做项目的资深工程师。{level}\n你看不到我的电脑，也看不到项目文件，只看得到我贴给你的内容。文件由我建立，指令由我执行。"
+  situation: {en: "My situation", zh: "我的情况"},
+  situationText: {
+    en: "Please guide me through the project below, step by step. {level}\nYou cannot see my computer or my project files, only what I paste here. I create the files and run the commands.",
+    zh: "请一步一步带我做下面的项目。{level}\n你看不到我的电脑，也看不到项目文件，只看得到我贴给你的内容。文件由我建立，指令由我执行。"
   },
   project: {en: "What I want to build", zh: "我要做什么"},
   idea: {en: "Project", zh: "项目"},

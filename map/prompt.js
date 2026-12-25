@@ -76,7 +76,7 @@ const ProjectPrompt = (() => {
     const wants = [...lines(answers.wants), ...features.map(f => text(f.line))];
 
     return [
-      [t("role"), [t("roleText", {level: text(starterLevels.find(l => l.id === answers.level).prompt)})]],
+      [t("situation"), [t("situationText", {level: text(starterLevels.find(l => l.id === answers.level).prompt)})]],
       [t("project"), [
         ...bullets([
           t("line", {name: t("idea"), rest: answers.idea.trim() || t("missing")}),

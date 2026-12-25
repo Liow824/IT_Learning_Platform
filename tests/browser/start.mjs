@@ -89,7 +89,7 @@ test("when the browser refuses to copy, the text is selected instead", async () 
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no")); });
   await page.click(".starter-preview .main-btn");
   assert.ok((await page.locator(".starter-said").innerText()).includes("Ctrl+C"));
-  assert.equal((await page.evaluate(() => getSelection().toString())).slice(0, 6), "# 你的角色");
+  assert.equal((await page.evaluate(() => getSelection().toString())).slice(0, 6), "# 我的情况");
 });
 
 test("the second prompt is for a new conversation", async () => {
