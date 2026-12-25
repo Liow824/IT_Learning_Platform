@@ -40,6 +40,7 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/data/tours.js` | The example routes |
 | `map/data/starters.js` | Kinds of project, their approaches, and the choices each approach opens |
 | `map/data/how-to.js` | How to carry out each option, in the words that go into the prompt |
+| `map/data/combos.js` | Suggested combinations, with the official source that shows the parts together |
 | `map/data/fits.js` | Which options depend on each other, and which cause trouble together |
 | `map/prompt-text.js`, `prompt.js` | The fixed words of the prompt, and the rules that put it together |
 | `map/starter.js` | The page for starting a project |

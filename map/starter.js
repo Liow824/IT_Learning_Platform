@@ -6,6 +6,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
   // features: null means not touched yet, so they follow the kind of project.
   const empty = () => ({kind: starterKinds[0].id, approach: "full-stack", idea: "", users: "", features: null, wants: "", skip: "", level: "some", system: "windows", picks: {}});
   const kindOf = approach => starterKinds.find(k => k.approaches.some(a => a.id === approach));
+  const approachOf = id => kindOf(id).approaches.find(a => a.id === id);
   const complete = () => ({...answers, features: answers.features ?? kindOf(answers.approach).features});
   let answers = load(), openChoices = new Set(), version = "first";
 
@@ -97,6 +98,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
 
     // ---- 2 The approach ----
     function showApproaches() {
+      approachBox.querySelectorAll("details").forEach(details => note(details));
       const kinds = el("div", "starter-kinds"), list = el("div", "starter-approaches"), kind = starterKinds.find(k => k.id === answers.kind);
       kinds.setAttribute("role", "group");
       kinds.setAttribute("aria-label", t("starterKind"));
@@ -119,8 +121,31 @@ function createStarter({el, button, text, t, locale, openConcept}) {
         b.append(el("strong", "", text(a.name)), el("span", "starter-what", text(a.what)), fact("colPick", a.pick), fact("colCost", a.cost));
         list.append(b);
       });
-      approachBox.replaceChildren(kinds, el("p", "starter-note", text(kind.example)), list);
+      const own = el("details", "starter-more"), combos = el("div", "starter-approaches starter-combos");
+      own.append(el("summary", "", t("starterOwn")), list);
+      remember(own, "approaches");
+      combos.append(...starterCombos.filter(c => c.kind === kind.id).map(comboCard));
+      approachBox.replaceChildren(kinds, el("p", "starter-note", text(kind.example)), el("h3", "", t("starterCombos")),
+        el("p", "starter-note", t("starterCombosNote", {date: starterCombosChecked})), combos, own);
     }
+    function comboCard(combo, i) {
+      const box = el("div", "starter-combo"), title = el("strong", "", text(combo.name)), proof = el("p", "starter-fact starter-proof"), said = el("span", "", text(combo.proof) + " "), link = el("a", "", combo.source.title);
+      const b = button("starter-combo-pick", undefined, () => {
+        answers = {...answers, ...ProjectPrompt.withCombo(answers, combo)};
+        refreshAll();
+        focusChosen();
+      });
+      if (i === 0) title.append(el("small", "", t("starterSuggested")));
+      b.setAttribute("aria-pressed", String(ProjectPrompt.isCombo(complete(), combo)));
+      b.append(title, el("span", "starter-what", text(combo.what ?? approachOf(combo.approach).what)), fact("colPick", combo.pick), fact("starterCare", combo.care), fact("colCost", combo.cost));
+      link.href = combo.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      said.append(link);
+      proof.append(el("b", "", t("starterProof")), said);
+      box.append(b, proof);
+      return box;
+    }
+    // After the step is drawn again: the chosen combination, or the list of approaches when none fits.
+    const focusChosen = () => (approachBox.querySelector(".starter-combo-pick[aria-pressed=true]") ?? approachBox.querySelector(".starter-more > summary")).focus();
     function fact(label, value) {
       const node = el("span", "starter-fact");
       node.append(el("b", "", t(label)), el("span", "", text(value)));
@@ -154,6 +179,7 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     }
     function pick(id, value) {
       answers.picks[id] = value;
+      showApproaches();
       refreshChoices();
     }
 
@@ -162,11 +188,11 @@ function createStarter({el, button, text, t, locale, openConcept}) {
       box.setAttribute("role", "status");
       box.append(el("strong", "", t(misfit.better ? "starterMisfit" : "starterCaution", {names})), el("p", "", text(misfit.why)));
       if (misfit.better) {
-        const kind = kindOf(misfit.better), better = kind.approaches.find(a => a.id === misfit.better);
+        const kind = kindOf(misfit.better), better = approachOf(misfit.better);
         box.append(button("entry-btn", t("starterSwitch", {name: text(better.name)}), () => {
           answers.kind = kind.id; answers.approach = better.id;
           refreshAll();
-          approachBox.querySelector(".starter-approach[aria-pressed=true]").focus();
+          focusChosen();
         }));
       }
       return box;

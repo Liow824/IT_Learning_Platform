@@ -3,7 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {loadMap} from "./load-map.mjs";
 
-const {mapConcepts, starterKinds, starterFeatures, starterLevels, starterSystems, starterLimits, starterClashes, starterMisfits, howTo, howToAfter, promptText, ProjectPrompt} = loadMap();
+const {mapConcepts, starterKinds, starterFeatures, starterLevels, starterSystems, starterLimits, starterClashes, starterMisfits, starterCombos, howTo, howToAfter, promptText, ProjectPrompt} = loadMap();
 const english = value => typeof value === "string" ? value : value.en;
 const approaches = starterKinds.flatMap(k => k.approaches);
 const allChoices = a => Object.values(a.choices).flat();
@@ -19,7 +19,7 @@ function* pairs(value, path = "") {
 }
 
 test("every text exists in both languages, in the right language", () => {
-  for (const source of [starterKinds, starterFeatures, starterLevels, starterSystems, starterClashes, starterMisfits, howTo, howToAfter, promptText]) {
+  for (const source of [starterKinds, starterCombos, starterFeatures, starterLevels, starterSystems, starterClashes, starterMisfits, starterCombos, howTo, howToAfter, promptText]) {
     for (const [path, {en, zh}] of pairs(source)) {
       assert.ok(en?.length && zh?.length, `missing language in ${path}`);
       assert.doesNotMatch(String(en), /[\u4e00-\u9fff]/, `Chinese inside English, ${path}`);
@@ -118,6 +118,25 @@ test("what an approach cannot do is handed to the AI", () => {
   assert.ok(text.includes("Generated pages cannot do this on its own: Sign in, Take payments."));
   assert.ok(!text.includes("Payment provider"), "the details wait until it is solved");
   assert.ok(ProjectPrompt.first(answers({approach: "native", features: ["payment"]}), "en").includes("Payment provider"));
+});
+
+test("every combination has a source and chooses its main options without trouble", () => {
+  for (const k of starterKinds) assert.ok(starterCombos.filter(c => c.kind === k.id).length >= 3, k.id);
+  for (const combo of starterCombos) {
+    const name = english(combo.name), approach = starterKinds.find(k => k.id === combo.kind).approaches.find(a => a.id === combo.approach);
+    assert.ok(approach, name);
+    assert.match(combo.source.url, /^https:/, name);
+    // Something the reader changed earlier: a main option goes, a smaller part stays.
+    const given = ProjectPrompt.withCombo(answers({features: everything, picks: {hosting: "Virtual machine", "ci-cd": "Jenkins"}}), combo);
+    assert.equal(given.picks["ci-cd"], "Jenkins", name);
+    assert.ok(!("hosting" in given.picks), name);
+    for (const [id, value] of Object.entries(combo.picks)) {
+      assert.ok(approach.choices.main.some(([main]) => main === id), `${name}: ${id}`);
+      assert.equal(valueOf(given, id), value, `${name}: ${id}`);
+    }
+    assert.deepEqual(ProjectPrompt.clashesOf(ProjectPrompt.choicesOf(given)), [], name);
+    assert.deepEqual(starterCombos.filter(c => ProjectPrompt.isCombo(given, c)), [combo], `${name} is the only one that matches`);
+  }
 });
 
 test("a feature opens its choices, and only then", () => {
