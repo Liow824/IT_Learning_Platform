@@ -1,6 +1,7 @@
 const page = document.getElementById("page");
 const state = {page: "create", platform: "web", priorities: [], path: null, chosen: {}, off: [], extra: [], last: null, fixed: []};
-const nameOf = id => aspects.find(([aspect]) => aspect === id)[1];
+const aspectOf = id => aspects.find(([aspect]) => aspect === id);
+const nameOf = id => aspectOf(id)[1];
 const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
 
 function make(tag, props = {}, ...children) {
@@ -14,13 +15,17 @@ function make(tag, props = {}, ...children) {
   return node;
 }
 
-const moveWord = steps => make("span", {className: steps > 0 ? "up" : "down"}, `${steps > 0 ? "▲" : "▼"} ${Math.abs(steps) > 1 ? "much " : ""}${steps > 0 ? "up" : "down"}`);
+// Plus is good and minus is bad, in the words of that aspect: "+ cheaper", "− costs more".
+function moveWord(id, steps) {
+  const [, , , better, worse] = aspectOf(id);
+  return make("span", {className: steps > 0 ? "up" : "down"}, `${(steps > 0 ? "+" : "−").repeat(Math.min(2, Math.abs(steps)))} ${steps > 0 ? better : worse}`);
+}
 
 function levelRow([id, name], level, start, mine) {
   const bar = make("span", {className: "bar", role: "img", "aria-label": `${level} of 5`});
   for (let i = 1; i <= 5; i++) bar.append(make("i", {className: `${i <= level ? "on" : ""} ${i === start ? "start" : ""}`}));
   return make("li", {className: `level ${mine ? "mine" : ""}`}, make("span", {className: "name"}, name), bar,
-    make("span", {className: "moved"}, level === start ? "" : moveWord(level - start)));
+    make("span", {className: "moved"}, level === start ? "" : moveWord(id, level - start)));
 }
 
 function fileList(files, install) {
@@ -65,7 +70,8 @@ function drawCreate() {
     make("div", {className: "chips"}, ...aspects.map(([id, name]) => {
       const on = state.priorities.includes(id);
       return make("button", {type: "button", className: "chip", id: `aspect-${id}`, "aria-pressed": on, "aria-disabled": !on && state.priorities.length === 2, press: () => choosePriority(id)}, name);
-    })));
+    })),
+    make("dl", {className: "meanings"}, ...aspects.map(([id, name, meaning]) => make("div", {className: state.priorities.includes(id) ? "mine" : ""}, make("dt", {}, name), make("dd", {}, meaning)))));
 
   const suggested = suggestPath(paths, state.priorities);
   const path = paths.find(item => item.id === (state.path || suggested));
@@ -78,19 +84,20 @@ function drawCreate() {
       make("strong", {}, item.name), make("span", {className: "made"}, item.made), make("span", {}, item.what), make("span", {}, `Fits: ${item.fits}`), make("span", {className: "used"}, `Used by: ${item.used}`)))));
 
   const levels = levelsOf(path, state.chosen);
-  const parts = make("div", {}, ...path.parts.map(part => {
+  const effectList = effects => make("ul", {className: "effects"}, ...effects.map(([aspect, steps, reason]) => make("li", {}, make("strong", {}, nameOf(aspect)), " ", moveWord(aspect, steps), make("span", {className: "because"}, reason))));
+  const parts = make("div", {}, make("section", {className: "part"}, make("h3", {}, `The path itself: ${path.name}`), effectList(path.effects)), ...path.parts.map(part => {
     const now = state.chosen[part.id] || 0;
     return make("section", {className: "part"}, make("h3", {}, part.name),
       make("div", {className: "chips"}, ...part.options.map((option, index) => make("button", {type: "button", className: "chip", id: `${part.id}-${index}`, "aria-pressed": index === now, press: () => choosePart(part, index)}, option.name))),
-      make("ul", {className: "effects"}, ...part.options[now].effects.map(([aspect, steps, reason]) => make("li", {}, moveWord(steps), ` ${nameOf(aspect)}. ${reason}`))));
+      effectList(part.options[now].effects));
   }));
   const last = state.last || path;
   const panel = make("aside", {className: "levels", "aria-label": "Levels"}, make("h3", {}, "What you gain and give up"),
     make("ul", {}, ...aspects.map(aspect => levelRow(aspect, levels[aspect[0]].level, 3, state.priorities.includes(aspect[0])))),
-    make("p", {className: "last"}, make("strong", {}, last.name), ": ", ...last.effects.flatMap(([aspect, steps], index) => [index ? ", " : "", `${nameOf(aspect).toLowerCase()} `, moveWord(steps)]), "."),
+    make("p", {className: "last"}, make("strong", {}, last.name), ": ", ...last.effects.flatMap(([aspect, steps], index) => [index ? ", " : "", `${nameOf(aspect).toLowerCase()} `, moveWord(aspect, steps)]), "."),
     make("details", {id: "why", open: state.why || false, ontoggle: event => { state.why = event.currentTarget.open; }}, make("summary", {}, "Why each level is where it is"),
-      make("ul", {className: "why"}, ...aspects.filter(([id]) => levels[id].reasons.length).map(([id, name]) => make("li", {}, make("strong", {}, `${name}: `), levels[id].reasons.map(item => item.reason).join(" "))))),
-    make("p", {className: "hint"}, "The mark under each bar is the middle. These are our judgements, not measurements."));
+      make("ul", {className: "why"}, ...aspects.filter(([id]) => levels[id].reasons.length).map(([id, name]) => make("li", {}, make("strong", {}, `${name}: `), ...levels[id].reasons.map(item => make("span", {className: "because"}, moveWord(id, item.steps), ` from “${item.from}”. ${item.reason}`)))))),
+    make("p", {className: "hint"}, "A fuller bar is better for you. For running cost, fuller means a lower bill. The mark is the middle. These are our judgements, not measurements."));
   page.append(make("h2", {}, "Choose the parts and watch the levels"), make("div", {className: "side"}, parts, panel));
 
   const on = rulesOn();
