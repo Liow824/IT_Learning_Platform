@@ -21,11 +21,24 @@ function moveWord(id, steps) {
   return make("span", {className: steps > 0 ? "up" : "down"}, `${(steps > 0 ? "+" : "−").repeat(Math.min(2, Math.abs(steps)))} ${steps > 0 ? better : worse}`);
 }
 
-function levelRow([id, name], level, start, mine) {
+// One level. Its arrow opens the sum behind it: where it starts, each plus and minus, and the result.
+// Only one level is open at a time, so the panel never grows by more than one list.
+//   sum  [{steps, from, reason}]
+function levelRow([id, name], level, start, mine, sum) {
+  const open = state.open === id;
   const bar = make("span", {className: "bar", role: "img", "aria-label": `${level} of 5`});
   for (let i = 1; i <= 5; i++) bar.append(make("i", {className: `${i <= level ? "on" : ""} ${i === start ? "start" : ""}`}));
-  return make("li", {className: `level ${mine ? "mine" : ""}`}, make("span", {className: "name"}, name), bar,
-    make("span", {className: "moved"}, level === start ? "" : moveWord(id, level - start)));
+  const row = make("li", {className: `level ${mine ? "mine" : ""} ${open ? "open" : ""}`},
+    make("button", {type: "button", id: `level-${id}`, "aria-expanded": open, press: () => { state.open = open ? null : id; draw(); }},
+      make("span", {className: "arrow", "aria-hidden": "true"}), make("span", {className: "name"}, name), bar,
+      make("span", {className: "moved"}, level === start ? "" : moveWord(id, level - start))));
+  if (!open) return row;
+  const total = start + sum.reduce((all, item) => all + item.steps, 0);
+  const line = (number, className, title, text) => make("li", {}, make("span", {className: `number ${className}`}, number), make("span", {}, make("strong", {}, title), text ? make("span", {className: "because"}, text) : null));
+  row.append(make("ul", {className: "sum"}, line(String(start), "", start === 3 ? "Start in the middle" : "Where the app started"),
+    ...sum.map(item => line(`${item.steps > 0 ? "+" : "−"}${Math.abs(item.steps)}`, item.steps > 0 ? "up" : "down", item.from, item.reason)),
+    line(`= ${level}`, "", sum.length ? (total === level ? "of 5" : `of 5. The sum is ${total}, but the bar stops at ${level}.`) : "of 5. Nothing here has changed it yet.")));
+  return row;
 }
 
 function fileList(files, install) {
@@ -93,10 +106,8 @@ function drawCreate() {
   }));
   const last = state.last || path;
   const panel = make("aside", {className: "levels", "aria-label": "Levels"}, make("h3", {}, "What you gain and give up"),
-    make("ul", {}, ...aspects.map(aspect => levelRow(aspect, levels[aspect[0]].level, 3, state.priorities.includes(aspect[0])))),
+    make("ul", {}, ...aspects.map(aspect => levelRow(aspect, levels[aspect[0]].level, 3, state.priorities.includes(aspect[0]), levels[aspect[0]].reasons))),
     make("p", {className: "last"}, make("strong", {}, last.name), ": ", ...last.effects.flatMap(([aspect, steps], index) => [index ? ", " : "", `${nameOf(aspect).toLowerCase()} `, moveWord(aspect, steps)]), "."),
-    make("details", {id: "why", open: state.why || false, ontoggle: event => { state.why = event.currentTarget.open; }}, make("summary", {}, "Why each level is where it is"),
-      make("ul", {className: "why"}, ...aspects.filter(([id]) => levels[id].reasons.length).map(([id, name]) => make("li", {}, make("strong", {}, `${name}: `), ...levels[id].reasons.map(item => make("span", {className: "because"}, moveWord(id, item.steps), ` from “${item.from}”. ${item.reason}`)))))),
     make("p", {className: "hint"}, "A fuller bar is better for you. For running cost, fuller means a lower bill. The mark is the middle. These are our judgements, not measurements."));
   page.append(make("h2", {}, "Choose the parts and watch the levels"), make("div", {className: "side"}, parts, panel));
 
@@ -134,9 +145,11 @@ function drawReview() {
             make("ol", {}, ...item.steps.map(step => make("li", {}, step))), make("button", {type: "button", className: "go", id: `fix-${item.id}`, press: toggle}, "I fixed this, add the rule")])));
     }
   }
-  const level = id => Math.min(5, sample.start[id] + findings.filter(item => item.raises === id && fixed.includes(item.id)).length * (id === "security" ? 2 : 1));
+  const step = item => item.raises === "security" ? 2 : 1;
+  const sum = id => findings.filter(item => item.raises === id && fixed.includes(item.id)).map(item => ({steps: step(item), from: item.title, reason: `Fixed, and guarded by “${rules.find(rule => rule.id === item.id).name}”.`}));
+  const level = id => Math.min(5, sum(id).reduce((all, item) => all + item.steps, sample.start[id]));
   const panel = make("aside", {className: "levels", "aria-label": "Levels"}, make("h3", {}, "How firmly the app is held"),
-    make("ul", {}, ...Object.keys(sample.start).map(id => levelRow([id, nameOf(id)], level(id), sample.start[id], false))),
+    make("ul", {}, ...Object.keys(sample.start).map(id => levelRow([id, nameOf(id)], level(id), sample.start[id], false, sum(id)))),
     make("p", {className: "last"}, `${count(fixed.length, "rule is", "rules are")} now guarding this app.`),
     make("p", {className: "hint"}, "The mark is where the app started. Only what was checked is counted, so this is not a promise that the app is safe."));
   page.append(make("div", {className: "side"}, list, panel));
@@ -149,13 +162,21 @@ function drawReview() {
 function draw(focusTop) {
   const active = document.activeElement?.id;
   const open = [...page.querySelectorAll(".file[open] summary")].map(node => node.textContent);
+  const scrolled = page.querySelector(".levels > ul")?.scrollTop || 0;
   page.replaceChildren();
   (state.page === "create" ? drawCreate : drawReview)();
   for (const button of document.querySelectorAll("nav button")) button.toggleAttribute("aria-current", button.dataset.page === state.page);
   for (const node of page.querySelectorAll(".file")) node.open = open.includes(node.querySelector("summary").textContent);
+  const list = page.querySelector(".levels > ul");
+  if (list) {
+    list.scrollTop = scrolled;
+    // Bring the open list into view inside the panel, without moving the page.
+    const row = list.querySelector(".open");
+    if (row && active === row.firstChild.id) list.scrollTop = Math.min(Math.max(list.scrollTop, row.offsetTop + row.offsetHeight - list.clientHeight), row.offsetTop);
+  }
   if (focusTop) { scrollTo(0, 0); page.querySelector("h1").focus(); }
   else if (active) document.getElementById(active)?.focus({preventScroll: true});
 }
 
-for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => { state.page = button.dataset.page; draw(true); });
+for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => { state.page = button.dataset.page; state.open = null; draw(true); });
 draw();
