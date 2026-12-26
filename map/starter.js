@@ -3,7 +3,7 @@
 //   openConcept(id, opener)  opens the card of a concept
 function createStarter({el, button, text, t, openConcept}) {
   const storageKey = "project-path";
-  const {levelsOf, optionOf, pathOf, top} = StartRules;
+  const {levelsOf, optionOf, pathOf, top} = StartRules, {section, pressable, aspectOf, moved, remember, levelPanel, keepPlace, fileBox} = createPathParts({el, button, text, t});
   // path: null means the suggestion is followed.
   const empty = () => ({platform: "web", wants: [], path: null, picks: {}, on: [], off: []});
   let answers = load(), open = new Set(), level = null;   // the parts that are open, and the one level that is
@@ -46,42 +46,12 @@ function createStarter({el, button, text, t, openConcept}) {
   // Everything is drawn again after each choice. The keyboard, open parts and the panel's scroll stay where they were.
   function render(root) {
     page = root;
-    const focused = root.contains(document.activeElement) && document.activeElement.id, scrolled = root.querySelector(".path-levels > ul")?.scrollTop ?? 0;
+    const restore = keepPlace(root);
     const suggested = StartRules.suggest(answers.platform, answers.wants), path = pathOf(answers.path) ?? suggested;
     const layout = el("div", "path-page");
     layout.append(platforms(), wants(), cards(path, suggested), parts(path), rules(path), files(path));
     root.replaceChildren(layout);
-    const list = root.querySelector(".path-levels > ul"), row = list.querySelector(".open");
-    list.scrollTop = scrolled;
-    if (row && focused === row.firstChild.id) list.scrollTop = Math.min(Math.max(scrolled, row.offsetTop + row.offsetHeight - list.clientHeight), row.offsetTop);
-    if (focused) document.getElementById(focused)?.focus({preventScroll: true});
-  }
-
-  function section(name, title, note, ...content) {
-    const box = el("section", name);
-    box.append(el("h2", "", t(title)), ...(note ? [el("p", "path-note", note)] : []), ...content);
-    return box;
-  }
-  function pressable(className, id, pressed, action, ...content) {
-    const b = button(className, undefined, action);
-    b.id = id;
-    b.setAttribute("aria-pressed", String(pressed));
-    b.append(...content);
-    return b;
-  }
-  const aspectOf = id => pathAspects.find(a => a.id === id);
-  // Plus and minus in the words of that strength, such as "+ cheaper".
-  function moved(id, steps) {
-    const aspect = aspectOf(id);
-    return el("span", steps > 0 ? "plus" : "minus", `${(steps > 0 ? "+" : "−").repeat(Math.min(2, Math.abs(steps)))} ${text(steps > 0 ? aspect.better : aspect.worse)}`);
-  }
-  function remember(details, id) {
-    details.open = open.has(id);
-    details.addEventListener("toggle", () => { if (details.isConnected) details.open ? open.add(id) : open.delete(id); });
-    // The toggle event comes a moment after opening, so a quick next choice would find the part closed again.
-    details.firstChild.id = "open-" + id;
-    details.firstChild.addEventListener("click", () => { details.open ? open.delete(id) : open.add(id); });
-    return details;
+    restore();
   }
 
   function platforms() {
@@ -104,7 +74,7 @@ function createStarter({el, button, text, t, openConcept}) {
     }));
     words.append(...pathAspects.map(({name, what}) => { const box = el("div"); box.append(el("dt", "", text(name)), el("dd", "", text(what))); return box; }));
     more.append(el("summary", "", t("startMeanings")), words);
-    return section("path-wants", "startWants", t("startWantsNote"), chips, remember(more, "meanings"));
+    return section("path-wants", "startWants", t("startWantsNote"), chips, remember(more, "meanings", open));
   }
 
   function cards(path, suggested) {
@@ -148,39 +118,10 @@ function createStarter({el, button, text, t, openConcept}) {
     return section("path-parts", "startParts", null, side);
   }
 
-  // ---- The levels. Only one is open at a time, so the panel never grows by more than one list. ----
-  function levels(path) {
-    const box = el("aside", "path-levels"), list = el("ul"), all = levelsOf(path, answers.picks);
-    list.append(...pathAspects.map(({id, name}) => {
-      const {level: n, total, sum} = all[id], row = el("li", "level"), bar = el("span", "level-bar"), word = el("span", "level-word");
-      const head = button("", undefined, () => { level = level === id ? null : id; render(page); });
-      row.classList.toggle("open", level === id);
-      row.classList.toggle("mine", answers.wants.includes(id));
-      bar.setAttribute("role", "img");
-      bar.setAttribute("aria-label", t("startOf", {n, top}));
-      for (let i = 1; i <= top; i++) bar.append(el("i", i <= n ? "on" : ""));
-      if (n !== StartRules.middle) word.append(moved(id, n - StartRules.middle));
-      head.id = "level-" + id;
-      head.setAttribute("aria-expanded", String(level === id));
-      head.append(el("span", "level-arrow"), el("span", "level-name", text(name)), bar, word);
-      row.append(head);
-      if (level === id) {
-        const lines = el("ul", "level-sum"), line = (number, className, title, why) => {
-          const item = el("li"), words = el("span");
-          words.append(el("strong", "", title), ...(why ? [el("span", "path-why", why)] : []));
-          item.append(el("span", className, number), words);
-          return item;
-        };
-        lines.append(line(String(StartRules.middle), "", t("startMiddle")), ...sum.map(e => line(`${e.steps > 0 ? "+" : "−"}${Math.abs(e.steps)}`, e.steps > 0 ? "plus" : "minus", text(e.from), text(e.reason))),
-          line("=", "", t("startOf", {n, top}), !sum.length ? t("startNothing") : total > n ? t("startStops", {total, n}) : total < n ? t("startStopsLow", {total, n}) : null));
-        row.append(lines);
-      }
-      return row;
-    }));
-    box.append(el("h3", "", t("startLevels")), list, el("p", "path-note", t("startLevelsNote")));
-    box.setAttribute("aria-label", t("startLevels"));
-    return box;
-  }
+  const levels = path => {
+    const all = levelsOf(path, answers.picks);
+    return levelPanel(t("startLevels"), pathAspects.map(aspect => ({aspect, ...all[aspect.id], mine: answers.wants.includes(aspect.id)})), level, id => { level = level === id ? null : id; render(page); }, t("startLevelsNote"));
+  };
 
   // ---- The rules and their files ----
   function rules(path) {
@@ -203,29 +144,11 @@ function createStarter({el, button, text, t, openConcept}) {
     const chosen = StartRules.chosenRules(path, answers), list = StartRules.files(path, chosen, text), installs = StartRules.installs(path, chosen), box = el("div");
     if (chosen.includes("border")) box.append(el("p", "path-note", t("startFolders", {list: [path.kit.from.pathNot ?? path.kit.from.path, ...(path.kit.to.path.startsWith("^") ? [path.kit.to.path] : [])].map(x => x.slice(1)).join(t("listSeparator"))})));
     if (installs.length) box.append(el("pre", "path-line", installs.join("\n")));
-    box.append(...list.map(file => fileBox(file.name, file.note && t(file.note), file.text)));
-    const brief = fileBox(t("startBrief"), t("startBriefNote"), StartRules.brief(path, answers.picks, chosen, text, t), "brief");
+    box.append(...list.map(file => fileBox(file.name, file.note && t(file.note), file.text, open)));
+    const brief = fileBox(t("startBrief"), t("startBriefNote"), StartRules.brief(path, answers.picks, chosen, text, t), open, "brief");
     brief.classList.add("path-brief");
     const over = button("clear-btn", t("startClear"), () => { answers = empty(); open.clear(); level = null; save(); render(page); scrollTo({top: 0, behavior: "instant"}); document.getElementById("platform-web").focus({preventScroll: true}); });
     return section("path-files", "startFiles", t(!list.length ? "startNoFiles" : installs.length ? "startFilesNote" : "startFilesPlain"), box, brief, over);
-  }
-
-  function fileBox(name, note, content, id = name) {
-    const box = el("details", "path-file"), body = el("pre", "", content), said = el("p", "path-said"), copy = button("entry-btn", t("startCopy"), async () => {
-      try {
-        await navigator.clipboard.writeText(content);
-        said.textContent = t("startCopied");
-      } catch (e) {
-        // Some browsers do not allow copying from a local file. The text is selected, so one key is enough.
-        getSelection().selectAllChildren(body);
-        said.textContent = t("startCopyYourself");
-      }
-    });
-    said.setAttribute("aria-live", "polite");
-    body.tabIndex = 0;
-    body.setAttribute("aria-label", name);
-    box.append(el("summary", "", name), ...(note ? [el("p", "", note)] : []), body, copy, said);
-    return remember(box, id);
   }
 
   return {render, lend, giveBack};

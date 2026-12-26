@@ -1,4 +1,4 @@
-// The home page, the map pages, the page for starting a project and the concept card. The page passes in its own helpers as "app":
+// The home page, the map pages, the pages for starting and reviewing a project, and the concept card. The page passes in its own helpers as "app":
 //   el, button            make elements
 //   locale()              "en" or "zh-CN"
 //   go(address, replace)  change the address after # and show what it stands for
@@ -23,6 +23,7 @@ function createMapPages(app) {
   const terms = MapLogic.buildTerms({concepts: mapConcepts, languages: app.languages, languageText: app.languageText});
 
   const starter = createStarter({el, button, text, t, openConcept});
+  const reviewer = createReviewer({el, button, text, t});
   const lookup = word => { query = word; termRegion = ""; go("#terms"); };
   const home = createHome({el, button, text, t, go, openConcept, lookup, demo: () => demo.start()});
   const demo = createDemo({el, button, text, t, go, starter, home});
@@ -285,6 +286,7 @@ function createMapPages(app) {
       else if (route.region) regionPage(root, route.region);
       else if (route.page === "map") board = wholeMap(root);
       else if (route.page === "start") starter.render(root);
+      else if (route.page === "review") reviewer.render(root);
       else if (route.page === "tours") tourList(root);
       else termsPage(root);
     },

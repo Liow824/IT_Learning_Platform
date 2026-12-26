@@ -23,6 +23,7 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 | **Home** | Where every visit starts. Choose your situation (new software, existing software, programming languages) and see six places to go; more appear when you ask. A word the AI used can be looked up here too. |
 | **The Whole Map** | 56 concepts in nine regions. Six layers run from programming languages through frameworks, architecture, backend and databases to deployment. Three bands cross all of them: fundamentals, testing and security, and working with AI. Point at a concept to see what it is connected to; select it to open its card. |
 | **Start a Project** | For the first day of a project. Choose Web, Desktop or Mobile and up to two strengths you care about, such as security or running cost. The page suggests one of three paths, shows what every choice improves and what it costs, and why, and ends with rule files for your own project that check every change. No AI is needed; a text for AI tools is an optional extra. Your choices stay in your browser. |
+| **Review My App** | For an app that already exists. Choose its folder and the page shows what is loose, such as keys that can slip into the code or missing tests, in the order to repair it. Every repair adds a rule to one check file, so it stays that way. It does not judge what the app is built with. Only settings files are opened, never `.env` files or source code, and nothing leaves the computer. Two things need a command that you run yourself. |
 | **Example Routes** | Four walks through a small online shop: a customer signs in, a customer places an order, a change goes live, and AI adds a feature. Each step leads to a concept. |
 | **Look Up a Word** | A search over every concept, option, tool and language, for words the AI used that you don't know yet. |
 | **How to Learn** | The top-down approach, the software project lifecycle (requirements → design → implementation → testing → deployment → operation), the three knowledge layers, and six questions to ask about any technology. |
@@ -31,7 +32,7 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 
 The demo, on the home page and in the side menu, walks a made-up reader through the site, from choosing how to build a small cup shop to the finished rule files. The page behind it cannot be used meanwhile, and nothing of the example is saved.
 
-Every view has its own address: `#home`, `#map`, `#start`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
+Every view has its own address: `#home`, `#map`, `#start`, `#review`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
 
 A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). Each card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. It also lists its sources and the day it was compared with them.
 
@@ -49,7 +50,11 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/data/demo.js`, `map/demo.js` | The guided demo: its example and steps, and how it is shown |
 | `map/data/home.js`, `map/home.js` | The home page: its situations and squares, and how it is shown |
 | `map/menu.js` | The menu at the side |
-| `map/data/detect.js`, `map/checkup.js` | Recognising what a running project uses, from its settings files. Not on a page yet; see `docs/plan/health-check.md` |
+| `map/data/review.js` | Reviewing an app: what is checked, why it matters and how to repair it, and the invented example |
+| `map/review-rules.js` | Reading a folder, deciding what is loose, and the rule files for an existing app |
+| `map/reviewer.js` | The page for reviewing an app |
+| `map/path-parts.js` | What starting and reviewing have in common: the level panel and the boxes with files |
+| `map/data/detect.js`, `map/checkup.js` | Recognising what a project uses, from its settings files |
 | `map/text.js` | Labels on the map pages |
 | `map/logic.js` | Addresses, connections and word search |
 | `map/board.js`, `journey.js`, `lines.js` | The map, the drawing of a route, and the lines on both |

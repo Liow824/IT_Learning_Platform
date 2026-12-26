@@ -56,5 +56,5 @@ const ProjectCheckup = (() => {
     return {found, failed};
   }
 
-  return {read};
+  return {read, usable};
 })();

@@ -101,7 +101,7 @@ test("the files hold exactly the chosen rules", () => {
 test("the text for an AI tool names every choice, and only the chosen rules", () => {
   const path = StartRules.pathOf("baas"), say = v => v?.zh ?? v, t = key => mapText[key].zh;
   const text = StartRules.brief(path, {tables: "open"}, ["types"], say, t);
-  assert.ok(text.includes("后端即服务") && text.includes("开发时先全部开放") && text.includes("严格检查类型") && text.includes("npx tsc --noEmit"));
+  assert.ok(text.includes("后端即服务") && text.includes("开发时先全部开放") && text.includes("严格检查类型") && text.includes("npx tsc -b --noEmit"));
   assert.ok(!text.includes("密钥"));
 });
 
@@ -112,4 +112,13 @@ test("the demo chooses things that exist, and its suggestion is the one it talks
   // What step 5 says about the other two paths.
   const level = (id, strength) => StartRules.levelsOf(StartRules.pathOf(id))[strength].level;
   for (const other of ["full-stack", "separate"]) assert.ok(level(other, "security") >= level("baas", "security") && level(other, "cost") < level("baas", "cost"));
+});
+
+test("the checks see imports with a short name, and settings that only point to others", () => {
+  const text = (id, name) => StartRules.files(StartRules.pathOf(id), ["ci", "types", "border"]).find(f => f.name === name)?.text;
+  assert.match(text("full-stack", ".dependency-cruiser.cjs"), /"fileName": "tsconfig\.json"/);
+  assert.match(text("baas", ".dependency-cruiser.cjs"), /"fileName": "tsconfig\.app\.json"/);
+  assert.doesNotMatch(text("separate", ".dependency-cruiser.cjs"), /tsConfig/);
+  assert.ok(text("baas", "tsconfig.app.json") && text("baas", ".github/workflows/check.yml").includes("npx tsc -b --noEmit"));
+  assert.match(text("separate", ".github/workflows/check.yml"), /npx tsc --noEmit -p web[\s\S]*npx tsc --noEmit -p api/);
 });

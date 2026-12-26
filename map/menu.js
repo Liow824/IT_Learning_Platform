@@ -5,6 +5,7 @@ function createMenu({el, button, t, go, label, demo}) {
   const icons = {
     home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
     start: "M12 5v14M5 12h14",
+    review: "M9 5H6v15h12V5h-3M9 3h6v4H9zM9 14l2 2 4-4",
     tours: "M6 19a2 2 0 1 0 0-.1M18 5a2 2 0 1 0 0-.1M8 18h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7",
     terms: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 20 20",
     language: "M8 7l-5 5 5 5M16 7l5 5-5 5",

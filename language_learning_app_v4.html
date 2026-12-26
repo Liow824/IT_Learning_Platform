@@ -364,6 +364,7 @@
     <div id="page-home" class="page" hidden></div>
     <div id="page-map" class="page" hidden></div>
     <div id="page-start" class="page" hidden></div>
+    <div id="page-review" class="page" hidden></div>
     <div id="page-tours" class="page" hidden></div>
     <div id="page-terms" class="page" hidden></div>
     <div id="page-learn" class="page learn-page" hidden></div>
@@ -398,6 +399,8 @@
   <script src="map/data/links.js"></script>
   <script src="map/data/tours.js"></script>
   <script src="map/data/paths.js"></script>
+  <script src="map/data/review.js"></script>
+  <script src="map/data/detect.js"></script>
   <script src="map/data/demo.js"></script>
   <script src="map/data/home.js"></script>
   <script src="map/logic.js"></script>
@@ -407,7 +410,11 @@
   <script src="map/journey.js"></script>
   <script src="map/card.js"></script>
   <script src="map/start-rules.js"></script>
+  <script src="map/path-parts.js"></script>
   <script src="map/starter.js"></script>
+  <script src="map/checkup.js"></script>
+  <script src="map/review-rules.js"></script>
+  <script src="map/reviewer.js"></script>
   <script src="map/demo.js"></script>
   <script src="map/home.js"></script>
   <script src="map/menu.js"></script>
@@ -2004,6 +2011,7 @@
       {id:"home", fromMap:true, en:"Home", zh:"首页", subEn:"Start with what you want to do.", subZh:"从你想做的事开始。"},
       {id:"map", fromMap:true, en:"The Whole Map", zh:"全景地图", subEn:"From programming languages down through frameworks, architecture, backend and databases to deployment. Open any concept to see what it is, which choices you have and how it is used.", subZh:"从编程语言出发，一层层连到框架、架构、后端、数据库和部署。点开任何一个概念，看它是什么、有哪些选择、实际怎么用。"},
       {id:"start", fromMap:true, en:"Start a Project", zh:"开始一个项目", subEn:"Choose where it runs and what matters to you. See what each choice improves and what it costs, then take rules along that keep the project that way.", subZh:"先选在哪里运行、你最在意什么。看清每个选择换来什么、付出什么，再带走规则，让项目一直保持这个样子。"},
+      {id:"review", fromMap:true, en:"Review My App", zh:"检查我的软件", subEn:"See what is loose in an app you already have, repair it in the right order, and add a rule after each repair so it stays that way.", subZh:"看看已经在用的软件哪里松掉了，照次序修好；每修好一项就加一条规则，以后不会再松掉。"},
       {id:"tours", fromMap:true, en:"Example Routes", zh:"实战路线", subEn:"Follow a small online shop and see when each concept comes into play.", subZh:"跟着一家小网店走一遍，看每个概念在什么时候出场。"},
       {id:"terms", fromMap:true, en:"Look Up a Word", zh:"名词查询", subEn:"The AI used a word you don't know? Find out what it means and which part of a project it belongs to.", subZh:"看不懂 AI 说的词？在这里查它是什么、属于项目的哪个部分。"},
       {id:"learn", en:"How to Learn", zh:"学习方法", subEn:"A top-down way to learn software engineering: see the whole map first, then go deep where it matters.", subZh:"自上而下学习软件工程：先看清整张地图，再在重要的地方深入。"},

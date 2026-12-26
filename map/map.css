@@ -307,6 +307,38 @@ body {background:linear-gradient(180deg,#0f172b,#02040a 1100px) #02040a;}
   .path-levels > ul {flex:0 1 auto; min-height:160px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#5b6f92 transparent;}
 }
 
+/* ---- Reviewing an app ---- */
+.review-buttons {display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px;}
+.review-buttons .clear-btn {margin:0;}
+.review-status:empty,.review-trouble:empty {display:none;}
+.review-about h2:focus {outline:none;}
+.review-which {display:block; margin-top:12px;}
+.review-keeps {margin:10px 0 0; max-width:72ch; line-height:1.6; color:var(--soft);}
+.review-keeps strong {color:var(--text);}
+.path-page :is(select,textarea) {max-width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--chip-line); border-radius:10px; background:var(--deep); color:var(--text); font:inherit; font-size:.95rem;}
+.path-page :is(select,textarea):focus-visible {outline:3px solid #f8fafc; outline-offset:2px;}
+.path-page textarea {display:block; width:100%; margin-top:6px; font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; resize:vertical;}
+.review-group + .review-group {margin-top:38px;}
+.review-item {margin-top:14px; padding:17px; border:1px solid var(--border); border-radius:14px;}
+.review-item.loose {border-color:#fdba7480;}
+.review-item.unknown {border-style:dashed; border-color:var(--chip-line);}
+.review-item h4 {margin:3px 0 0; font-size:1.08rem; line-height:1.35;}
+.review-item p {margin:8px 0 0; max-width:72ch; font-size:.95rem; line-height:1.6;}
+.review-item .review-proof {margin-top:3px; font-size:.9rem; color:var(--soft); overflow-wrap:anywhere;}
+.review-state {font-size:.86rem; font-weight:700; color:var(--quiet);}
+.loose > .review-state,.review-item .review-trouble {color:#fdba74;}
+:is(.fine,.fixed) > .review-state {color:#6ee7b7;}
+.review-steps {display:grid; gap:9px; margin:12px 0 0; padding-left:1.5em; max-width:72ch; font-size:.95rem; line-height:1.6;}
+.review-steps code {padding:2px 6px; border-radius:5px; background:var(--chip); font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; overflow-wrap:anywhere;}
+.review-command {margin-top:4px;}
+.review-command .entry-btn {margin-top:8px;}
+.review-command .path-said {display:inline; margin-left:12px; font-size:.92rem; color:var(--line-before);}
+.review-item label {display:block; margin-top:14px; font-size:.95rem; font-weight:600;}
+.review-sides {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px;}
+.review-sides select {display:block; font-weight:400; width:100%; margin-top:6px;}
+.review-rules {display:grid; gap:7px; margin:10px 0 0; padding-left:1.3em; max-width:72ch; line-height:1.6; color:var(--soft);}
+.review-rules strong {color:var(--text);}
+
 /* ---- The home page ---- */
 .home-title {width:fit-content; margin:8px 0 0; padding-bottom:.12em; font-size:clamp(2rem,4.6vw,3rem); line-height:1.15; letter-spacing:-.02em; color:#dab2ff; text-wrap:balance;}
 @supports(background-clip:text) {.home-title {background:linear-gradient(180deg,#fdf4ff 10%,#b65cff); background-clip:text; color:transparent;}}
@@ -408,6 +440,7 @@ body {background:linear-gradient(180deg,#0f172b,#02040a 1100px) #02040a;}
   .home-grid,.path-cards,.path-meanings {grid-template-columns:minmax(0,1fr);}
   .path-card .path-tag:empty {display:none;}
   .level > button {grid-template-columns:12px 7.4em minmax(48px,1fr) 6.6em; gap:6px;}
+  .review-sides {grid-template-columns:minmax(0,1fr);}
   .home-square {min-height:56px;}
   .home-tabs {gap:0 20px; margin-bottom:22px;}
   .home-lead {margin-bottom:20px; font-size:1rem;}

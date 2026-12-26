@@ -144,7 +144,7 @@ const startPaths = [
     fits: {en: "A first version as soon as possible.", zh: "想最快做出第一版。"},
     used: {en: "React 44.7%, Supabase 6% (2025)", zh: "React 44.7%，Supabase 6%（2025 年）"},
     source: {title: "Supabase: React", url: "https://supabase.com/docs/guides/getting-started/tutorials/with-react"},
-    kit: {type: "ts", folders: "src", env: "vite", from: {path: "^src", pathNot: "^src/data"}, to: {path: "@supabase/supabase-js"}, border: {en: "Only src/data may talk to Supabase. Add a function there and use it here.", zh: "只有 src/data 可以跟 Supabase 沟通。请在那里加一个函数，再拿来这里用。"}},
+    kit: {type: "ts", folders: "src", env: "vite", build: true, config: "tsconfig.app.json", from: {path: "^src", pathNot: "^src/data"}, to: {path: "@supabase/supabase-js"}, border: {en: "Only src/data may talk to Supabase. Add a function there and use it here.", zh: "只有 src/data 可以跟 Supabase 沟通。请在那里加一个函数，再拿来这里用。"}},
     effects: [
       ["build", 2, {en: "Login, database, file uploads and an API already exist. You mostly write pages.", zh: "登录、数据库、上传和 API 都已经有了，你主要写页面。"}],
       ["learn", 1, {en: "You do not have to write or run a server program.", zh: "不用自己写服务器程序，也不用管它运行。"}],

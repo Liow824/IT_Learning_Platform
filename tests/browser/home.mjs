@@ -80,7 +80,7 @@ test("a link to a concept still has the map behind it", async () => {
 
 test("the side menu opens every page and marks the current one", async () => {
   await open("#home");
-  const ids = ["home", "start", "tours", "terms", "language", "components", "learn", "map"];
+  const ids = ["home", "start", "review", "tours", "terms", "language", "components", "learn", "map"];
   assert.equal(await page.locator(".side-item").count(), ids.length);
   for (const [i, id] of ids.entries()) {
     await page.locator(".side-item").nth(i).click();
@@ -102,7 +102,7 @@ test("a narrow screen has the menu under the title instead", async () => {
 test("the language can be switched on every page", async () => {
   for (const width of [1280, 390]) {
     await open("#home", {width});
-    for (const id of ["home", "start", "tours", "terms", "language", "components", "learn", "map"]) {
+    for (const id of ["home", "start", "review", "tours", "terms", "language", "components", "learn", "map"]) {
       await page.goto(`${address}#${id}`);
       assert.ok(await page.locator("#localeEn").isVisible(), `${id} at ${width}`);
     }

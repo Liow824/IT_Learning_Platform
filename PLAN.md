@@ -45,7 +45,9 @@ git checkout feat/guided-demo
 
 **“开始一个项目”已经照这个方向做好**，在真的页面里（`map/starter.js`、`map/start-rules.js`、`map/data/paths.js`）。旧的表格、14 个方案和 prompt 产生器已经拿掉，需要时可以从 Git 记录找回（提交 `f20de61`）。
 
-**下一个任务是“检查我的软件”。** 样子参考 `docs/plan/start-and-review-example/index.html` 的第二页，规则和升降的写法沿用 `start-rules.js`。还没解决：页面不读源代码，所以“文件夹互相乱用”这类问题，要请使用者自己跑一行指令，再把结果贴回来。
+**“检查我的软件”也做好了**（`map/reviewer.js`、`map/review-rules.js`、`map/data/review.js`）。五项从设置文件看出来，两项（密钥有没有进过代码、文件夹有没有越界）由使用者自己跑一行指令，再把结果贴回来。页面不打开 `.env` 和源代码，也不留下文件内容。
+
+**下一个任务是用真的项目试两个页面**，见下面第 2 项。
 
 ## 现在做到哪里
 
@@ -55,7 +57,7 @@ git checkout feat/guided-demo
 | 开始一个项目：3 种平台、9 个做法、9 个强项、7 条规则 | 做好，没合并；使用者看过例子，还没看过真的页面 | `map/starter.js`、`map/start-rules.js`、`map/data/paths.js` |
 | 首页的 Demo：手工杯子网店，11 步 | 照新页面改好，没合并；使用者还没确认步骤和说明 | `map/demo.js`、`map/data/demo.js` |
 | 紫色首页 | 做好，没合并；使用者还没看过 | `map/home.js`、`map/menu.js`、`map/data/home.js` |
-| 项目体检 | 只有“从文件认出技术”的规则，没有页面 | `map/checkup.js`、`map/data/detect.js`、[计划](docs/plan/health-check.md) |
+| 检查我的软件：7 项检查，修好一项加一条规则 | 做好，没合并；使用者还没看过，也还没用真的项目试过 | `map/reviewer.js`、`map/review-rules.js`、`map/data/review.js`、`map/checkup.js`、`map/data/detect.js` |
 
 每个文件放什么，写在 [README.md](README.md) 的“Changing the map”。
 
@@ -74,6 +76,7 @@ git checkout feat/guided-demo
 1. 在“开始一个项目”选好，把文件复制进一个真的项目，推上 GitHub。
 2. **对的样子**：GitHub 自动跑检查，干净的代码通过。
 3. 故意让一个画面直接用数据库的代码。**对的样子**：检查失败，并说出原因。
+4. 在“检查我的软件”选一个真的项目，逐项核对。报错的那一项，先在 `tests/review-rules.test.mjs` 加一个小例子，再改规则。
 
 ### 3. 确认 Demo
 
@@ -83,13 +86,9 @@ git checkout feat/guided-demo
 
 第 1 到第 3 项都好了，使用者说可以，才从 `feat/guided-demo` 开 pull request 合并到 `main`。这个分支已经包含 `feat/project-starter` 和 `feat/project-checkup` 的全部内容，那两个分支不用另外合并。
 
-### 5. 检查我的软件
+### 5. 以后再说
 
-见上面的“新方向”。读文件的规矩在 [docs/plan/health-check.md](docs/plan/health-check.md)。
-
-### 6. 以后再说
-
-放到网上用链接打开；学习进度标记；其余 20 种语言的“语言差异”内容。
+“检查我的软件”再加 Python、Java 等语言的测试指令；放到网上用链接打开；学习进度标记；其余 20 种语言的“语言差异”内容。
 
 ## 还要使用者决定的事
 
@@ -108,6 +107,7 @@ git checkout feat/guided-demo
 ## 哪些事还没证实
 
 - 规则文件在小项目上试过：TypeScript 的六个做法、Dart 和 C#，干净的通过，故意写坏的失败。还没试过：在 GitHub 上真的跑、密钥扫描、测试指令、Rust、Swift 和 Kotlin 的部分。
+- “检查我的软件”的文件夹规则，在小项目上用 npm、pnpm、yarn 和 bun 都跑过：旧的记下来，新的会失败，修好一个名单就变短。选文件夹只在 Chromium 试过，没试过 Safari 和 Firefox。
 - 体检的规则用 17 个网站模板试过，标明“读到”的都对；Flutter 和 C# 只用自己写的小例子试过，没有用过真的项目。
 
 ## 两边同时做的时候

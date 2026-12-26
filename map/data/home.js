@@ -21,16 +21,16 @@ const mapHome = [
     id: "fix",
     name: {en: "Existing software", zh: "处理现有软件"},
     title: {en: "Already have running software?", zh: "软件已经在用了？"},
-    lead: {en: "First help the AI understand your project, then pick your problem.", zh: "先让 AI 看懂你的项目，再选你遇到的问题。"},
+    lead: {en: "First see what is loose in your app. If you already know the problem, pick it here.", zh: "先看看软件哪里松掉了。已经知道问题的话，直接选那一格。"},
     squares: [
-      [{en: "Help the AI understand my project", zh: "让 AI 看懂我的项目"}, "#concept-ai-context"],
+      [{en: "Review my app", zh: "检查我的软件"}, "#review"],
       [{en: "Something broke and I can't find why", zh: "出错了，找不到原因"}, "#concept-debugging"],
       [{en: "Add a new feature", zh: "想加一个新功能"}, "#tour-ai-feature-1"],
       [{en: "It is too slow", zh: "打开太慢"}, "#concept-caching"],
       [{en: "Check whether it is safe", zh: "检查安不安全"}, "#concept-common-vulnerabilities"],
       [{en: "Release a change", zh: "把修改发布上线"}, "#tour-ship-1"]
     ],
-    more: ["code-layering", "ai-brief", "monitoring", "error-handling", "version-control", "testing-levels", "ai-review", "migrations", "indexing", "dependency-security", "ci-cd", "release-strategy", "backup-recovery"]
+    more: ["ai-context", "code-layering", "ai-brief", "monitoring", "error-handling", "version-control", "testing-levels", "ai-review", "migrations", "indexing", "dependency-security", "ci-cd", "release-strategy", "backup-recovery"]
   },
   {
     id: "learn",

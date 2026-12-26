@@ -41,7 +41,7 @@ test("every text exists in both languages, in the right language", () => {
 });
 
 test("every square on the home page leads somewhere", () => {
-  const route = MapLogic.createRouter({pageIds: ["home", "map", "start", "tours", "terms", "learn", "language", "components"], regions: mapRegions, concepts: mapConcepts, tours: mapTours});
+  const route = MapLogic.createRouter({pageIds: ["home", "map", "start", "review", "tours", "terms", "learn", "language", "components"], regions: mapRegions, concepts: mapConcepts, tours: mapTours});
   assert.deepEqual(mapHome.map(s => s.id), ["make", "fix", "learn"]);
   for (const {id, squares, more} of mapHome) {
     assert.equal(squares.length, 6, id);
