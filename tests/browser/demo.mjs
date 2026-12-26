@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {hash, open, page, visiblePage} from "./open-page.mjs";
 
 const next = () => page.click(".demo-actions .main-btn");
-const saved = () => page.evaluate(() => localStorage.getItem("project-starter"));
+const saved = () => page.evaluate(() => localStorage.getItem("project-path"));
 const running = () => page.locator(".demo[open]").count();
 
 for (const [locale, width, height] of [["zh-CN", 1280, 800], ["en", 1280, 720], ["en", 768, 1024], ["zh-CN", 390, 844], ["en", 320, 640]]) {
@@ -46,10 +46,10 @@ test("the page behind the demo cannot be used", async () => {
   await page.mouse.click(5, 5);
   assert.equal(await hash(), "#home");
   await next();
-  const idea = await page.locator("#starter-idea").boundingBox();
-  await page.mouse.click(idea.x + 20, idea.y + 10);
-  await page.keyboard.type("x");
-  assert.equal(await page.inputValue("#starter-idea"), "一家卖手工杯子的小网店");
+  const desktop = await page.locator("#platform-desktop").boundingBox();
+  await page.mouse.click(desktop.x + 20, desktop.y + 10);
+  await page.keyboard.press("Space");
+  assert.equal(await page.locator("#platform-desktop").getAttribute("aria-pressed"), "false");
   for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Tab");
     assert.ok(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement.closest(".demo"))));
@@ -62,26 +62,28 @@ test("the page behind the demo cannot be used", async () => {
   assert.equal(await running(), 1);
 });
 
-test("the example reaches the prompt, and the reader's own answers come back", async () => {
+test("the example reaches the files, and the reader's own choices come back", async () => {
   await open("#start");
-  await page.fill("#starter-idea", "我的项目");
-  await page.click('.starter-choice[data-choice="database-type"] summary');
+  await page.click("#platform-mobile");
+  await page.click("#path-flutter");
+  await page.click("#level-ux");
   const before = await saved();
   await page.goto(page.url().split("#")[0] + "#home");
   await page.click(".demo-btn");
-  for (let i = 0; i < 8; i++) await next();
-  const text = await page.locator(".starter-preview pre").innerText();
-  for (const part of ["手工杯子", "几百位顾客", "购物车", "优惠券", "对象存储", "付款服务"]) assert.ok(text.includes(part), part);
+  for (let i = 0; i < 6; i++) await next();
+  assert.equal(await page.locator("#path-baas").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#level-security").getAttribute("aria-expanded"), "true");
+  for (let i = 0; i < 2; i++) await next();
+  assert.ok((await page.locator(".path-files").innerText()).includes(".gitignore"));
   assert.equal(await saved(), before);
   for (let i = 0; i < 3; i++) await next();
-  await next();
   assert.equal(await running(), 0);
   assert.equal(await hash(), "#start");
-  assert.equal(await page.inputValue("#starter-idea"), "我的项目");
-  assert.ok(!(await page.locator(".starter-preview pre").innerText()).includes("杯子"));
+  assert.equal(await page.locator("#path-flutter").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#level-ux").getAttribute("aria-expanded"), "true");
   assert.equal(await saved(), before);
-  await page.fill("#starter-users", "我");
-  assert.ok((await saved()).includes("我的项目"));
+  await page.click("#want-ux");
+  assert.ok((await saved()).includes("flutter"));
 });
 
 test("it can be left at any step, with Escape, the button or the browser's Back", async () => {
@@ -110,11 +112,11 @@ test("it also works where the address cannot be replaced", async () => {
   await open("#home");
   await page.evaluate(() => { history.replaceState = () => { throw new Error("no"); }; });
   await page.click(".demo-btn");
-  for (let i = 0; i < 11; i++) { await next(); await page.waitForTimeout(30); }
+  for (let i = 0; i < 10; i++) { await next(); await page.waitForTimeout(30); }
   assert.equal(await running(), 1);
   await next();
   await page.waitForFunction(() => location.hash === "#start");
-  assert.equal(await page.inputValue("#starter-idea"), "");
+  assert.equal(await page.locator("#want-security").getAttribute("aria-pressed"), "false");
 });
 
 test("the arrow keys move through the steps", async () => {

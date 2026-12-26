@@ -22,7 +22,7 @@ function createMapPages(app) {
   const openConcept = (id, opener) => { app.returnFocusTo(opener); go(`#concept-${id}`); };
   const terms = MapLogic.buildTerms({concepts: mapConcepts, languages: app.languages, languageText: app.languageText});
 
-  const starter = createStarter({el, button, text, t, locale: app.locale, openConcept});
+  const starter = createStarter({el, button, text, t, openConcept});
   const lookup = word => { query = word; termRegion = ""; go("#terms"); };
   const home = createHome({el, button, text, t, go, openConcept, lookup, demo: () => demo.start()});
   const demo = createDemo({el, button, text, t, go, starter, home});

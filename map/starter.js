@@ -1,18 +1,13 @@
-// The page for starting a project: say what it is, choose an approach, adjust the choices, copy the prompt.
-// What the reader fills in stays in this browser.
+// The page for starting a project: where it runs, what matters, which way to build it, and the rules to take along.
+// What the reader chooses stays in this browser. The decisions themselves are made in start-rules.js.
 //   openConcept(id, opener)  opens the card of a concept
-function createStarter({el, button, text, t, locale, openConcept}) {
-  const storageKey = "project-starter";
-  // features: null means not touched yet, so they follow the kind of project.
-  const empty = () => ({kind: starterKinds[0].id, approach: "full-stack", idea: "", users: "", features: null, wants: "", skip: "", level: "some", system: "windows", picks: {}});
-  const kindOf = approach => starterKinds.find(k => k.approaches.some(a => a.id === approach));
-  const approachOf = id => kindOf(id).approaches.find(a => a.id === id);
-  const complete = () => ({...answers, features: answers.features ?? kindOf(answers.approach).features});
-  let answers = load(), openChoices = new Set(), version = "first";
+function createStarter({el, button, text, t, openConcept}) {
+  const storageKey = "project-path";
+  const {levelsOf, optionOf, pathOf, top} = StartRules;
+  // path: null means the suggestion is followed.
+  const empty = () => ({platform: "web", wants: [], path: null, picks: {}, on: [], off: []});
+  let answers = load(), open = new Set(), level = null;   // the parts that are open, and the one level that is
   let page = null, own = null;   // where this is shown, and the reader's own answers while the demo borrows the page
-
-  const nameOf = id => text(mapConcepts.find(c => c.id === id).name);
-  const optionName = (id, name) => name === "ask" ? t("starterAsk") : text(ProjectPrompt.optionOf(id, name).name);
 
   // Saved answers can come from an older version of the page, so only what still exists is taken over.
   function load() {
@@ -20,268 +15,217 @@ function createStarter({el, button, text, t, locale, openConcept}) {
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch (e) {}
     if (!saved || typeof saved !== "object") return clean;
-    for (const key of ["idea", "users", "wants", "skip"]) if (typeof saved[key] === "string") clean[key] = saved[key];
-    if (starterLevels.some(l => l.id === saved.level)) clean.level = saved.level;
-    if (starterSystems.some(s => s.id === saved.system)) clean.system = saved.system;
-    if (Array.isArray(saved.features)) clean.features = starterFeatures.map(f => f.id).filter(id => saved.features.includes(id));
-    const kind = kindOf(saved.approach);
-    if (kind) { clean.kind = kind.id; clean.approach = saved.approach; }
+    const known = (list, from) => Array.isArray(list) ? list.filter(id => from.some(x => x.id === id)) : [];
+    if (pathPlatforms.some(p => p.id === saved.platform)) clean.platform = saved.platform;
+    if (pathOf(saved.path)?.platform === clean.platform) clean.path = saved.path;
+    clean.wants = [...new Set(known(saved.wants, pathAspects))].slice(0, 2);
+    clean.on = known(saved.on, startRules);
+    clean.off = known(saved.off, startRules);
     if (saved.picks && typeof saved.picks === "object") clean.picks = saved.picks;
     return clean;
   }
   function save() { if (own) return; try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch (e) {} }
 
   // The demo shows its example here. Nothing of it is saved, and giveBack() returns what the reader had.
-  function lend(example, open) {
-    own ??= {answers, openChoices, version};
+  function lend(example, openLevel) {
+    own ??= {answers, open, level};
     answers = {...empty(), ...example};
-    openChoices = new Set(open ? [open] : []);
-    version = "first";
+    open = new Set();
+    level = openLevel ?? null;
     render(page);
   }
   function giveBack() {
     if (!own) return;
-    ({answers, openChoices, version} = own);
+    ({answers, open, level} = own);
     own = null;
     render(page);
   }
 
+  function change(values) { Object.assign(answers, values); save(); render(page); }
+
+  // Everything is drawn again after each choice. The keyboard, open parts and the panel's scroll stay where they were.
   function render(root) {
     page = root;
-    const layout = el("div", "starter"), form = el("div", "starter-form");
-    const approachBox = el("div"), featureList = el("div", "starter-checks"), choiceBox = el("div"), preview = createPreview();
-    const refresh = () => { save(); preview.show(); };
-    const refreshChoices = () => { refresh(); showChoices(); };
-    const refreshAll = () => { showFeatures(); showApproaches(); refreshChoices(); };
-
-    form.append(step(1, "starterDescribe", describe()), step(2, "starterApproach", approachBox), step(3, "starterChoices", choiceBox));
-    layout.append(form, preview.node);
+    const focused = root.contains(document.activeElement) && document.activeElement.id, scrolled = root.querySelector(".path-levels > ul")?.scrollTop ?? 0;
+    const suggested = StartRules.suggest(answers.platform, answers.wants), path = pathOf(answers.path) ?? suggested;
+    const layout = el("div", "path-page");
+    layout.append(platforms(), wants(), cards(path, suggested), parts(path), rules(path), files(path));
     root.replaceChildren(layout);
-    showFeatures(); showApproaches(); showChoices(); preview.show();
-
-    function step(n, title, ...content) {
-      const box = el("section", "starter-step"), head = el("h2", "", t(title));
-      head.prepend(el("span", "step-number", String(n)));
-      box.append(head, ...content);
-      return box;
-    }
-
-    // ---- 1 What it is ----
-    function describe() {
-      const box = el("div", "starter-fields"), pair = el("div", "starter-pair");
-      const written = (key, tag, hint) => {
-        const input = el(tag);
-        if (tag === "textarea") input.rows = 3;
-        input.value = answers[key];
-        input.placeholder = t(hint);
-        input.addEventListener("input", () => { answers[key] = input.value; refresh(); });
-        return field(key, input);
-      };
-      const chosen = (key, list) => {
-        const select = el("select");
-        select.append(...list.map(item => new Option(text(item.name), item.id)));
-        select.value = answers[key];
-        select.addEventListener("change", () => { answers[key] = select.value; refresh(); });
-        return field(key, select);
-      };
-      pair.append(chosen("level", starterLevels), chosen("system", starterSystems));
-      const features = el("fieldset", "starter-features");
-      features.append(el("legend", "", t("starterFeatures")), featureList);
-      box.append(written("idea", "input", "starterIdeaHint"), written("users", "input", "starterUsersHint"), features,
-        written("wants", "textarea", "starterWantsHint"), written("skip", "textarea", "starterSkipHint"), pair,
-        button("clear-btn", t("starterClear"), () => { answers = empty(); openChoices.clear(); save(); render(root); }));
-      return box;
-    }
-    function showFeatures() {
-      const ticked = complete().features;
-      featureList.replaceChildren(...starterFeatures.map(feature => {
-        const label = el("label", "starter-check"), box = el("input");
-        box.type = "checkbox"; box.value = feature.id; box.checked = ticked.includes(feature.id);
-        box.addEventListener("change", () => {
-          const before = complete().features;
-          answers.features = starterFeatures.map(f => f.id).filter(id => id === feature.id ? box.checked : before.includes(id));
-          refreshChoices();
-        });
-        label.append(box, el("span", "", text(feature.name)));
-        return label;
-      }));
-    }
-    function field(key, control) {
-      const box = el("div", "starter-field"), label = el("label", "", t("starterField_" + key));
-      control.id = "starter-" + key; label.htmlFor = control.id; control.autocomplete = "off";
-      box.append(label, control);
-      return box;
-    }
-
-    // ---- 2 The approach ----
-    function showApproaches() {
-      approachBox.querySelectorAll("details").forEach(details => note(details));
-      const kinds = el("div", "starter-kinds"), list = el("div", "starter-approaches"), kind = starterKinds.find(k => k.id === answers.kind);
-      kinds.setAttribute("role", "group");
-      kinds.setAttribute("aria-label", t("starterKind"));
-      starterKinds.forEach(k => {
-        const b = button("tab", text(k.name), () => {
-          answers.kind = k.id;
-          showApproaches();
-          approachBox.querySelector(".starter-kinds [aria-pressed=true]").focus();
-        });
-        b.setAttribute("aria-pressed", String(k === kind));
-        kinds.append(b);
-      });
-      kind.approaches.forEach(a => {
-        const chosen = a.id === answers.approach, b = button("starter-approach", undefined, () => {
-          answers.approach = a.id;
-          refreshAll();
-          approachBox.querySelector(".starter-approach[aria-pressed=true]").focus();
-        });
-        b.setAttribute("aria-pressed", String(chosen));
-        b.append(el("strong", "", text(a.name)), el("span", "starter-what", text(a.what)), fact("colPick", a.pick), fact("colCost", a.cost));
-        list.append(b);
-      });
-      const own = el("details", "starter-more"), combos = el("div", "starter-approaches starter-combos");
-      own.append(el("summary", "", t("starterOwn")), list);
-      remember(own, "approaches");
-      combos.append(...starterCombos.filter(c => c.kind === kind.id).map(comboCard));
-      approachBox.replaceChildren(kinds, el("p", "starter-note", text(kind.example)), el("h3", "", t("starterCombos")),
-        el("p", "starter-note", t("starterCombosNote", {date: starterCombosChecked})), combos, own);
-    }
-    function comboCard(combo, i) {
-      const box = el("div", "starter-combo"), title = el("strong", "", text(combo.name)), proof = el("p", "starter-fact starter-proof"), said = el("span", "", text(combo.proof) + " "), link = el("a", "", combo.source.title);
-      const b = button("starter-combo-pick", undefined, () => {
-        answers = {...answers, ...ProjectPrompt.withCombo(answers, combo)};
-        refreshAll();
-        focusChosen();
-      });
-      if (i === 0) title.append(el("small", "", t("starterSuggested")));
-      b.setAttribute("aria-pressed", String(ProjectPrompt.isCombo(complete(), combo)));
-      b.append(title, el("span", "starter-what", text(combo.what ?? approachOf(combo.approach).what)), fact("colPick", combo.pick), fact("starterCare", combo.care), fact("colCost", combo.cost));
-      link.href = combo.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-      said.append(link);
-      proof.append(el("b", "", t("starterProof")), said);
-      box.append(b, proof);
-      return box;
-    }
-    // After the step is drawn again: the chosen combination, or the list of approaches when none fits.
-    const focusChosen = () => (approachBox.querySelector(".starter-combo-pick[aria-pressed=true]") ?? approachBox.querySelector(".starter-more > summary")).focus();
-    function fact(label, value) {
-      const node = el("span", "starter-fact");
-      node.append(el("b", "", t(label)), el("span", "", text(value)));
-      return node;
-    }
-
-    // ---- 3 The choices ----
-    function showChoices() {
-      // The toggle event comes a moment after opening, so a quick next key would find the part closed again.
-      choiceBox.querySelectorAll("details").forEach(details => note(details));
-      const choices = ProjectPrompt.choicesOf(complete()), nodes = [];
-      const settled = choices.filter(c => c.only && (c.layer === "main" || c.layer === "feature"));
-      nodes.push(el("p", "starter-note", t("starterChoicesNote")));
-      ProjectPrompt.misfitsOf(complete()).forEach(misfit => nodes.push(misfitWarning(misfit)));
-      ProjectPrompt.clashesOf(choices).forEach(clash => nodes.push(warning(clash)));
-      nodes.push(...choices.filter(c => !c.only && (c.layer === "main" || c.layer === "feature")).map(c => choice(c, choices)));
-      if (settled.length) nodes.push(el("p", "starter-note settled", t("starterSettled", {list: settled.map(c => text(promptText.line).replace("{name}", nameOf(c.id)).replace("{rest}", optionName(c.id, c.value))).join(t("listSeparator"))})));
-      const rest = choices.filter(c => !c.only && c.layer === "more"), more = el("details", "starter-more");
-      more.append(el("summary", "", t("starterMore", {n: rest.length})), ...rest.map(c => choice(c, choices)));
-      remember(more, "more");
-      nodes.push(more);
-      choiceBox.replaceChildren(...nodes);
-    }
-    function remember(details, id) {
-      details.dataset.part = id;
-      details.open = openChoices.has(id);
-      details.addEventListener("toggle", () => { if (details.isConnected) note(details); });
-    }
-    function note(details) {
-      if (details.open) openChoices.add(details.dataset.part); else openChoices.delete(details.dataset.part);
-    }
-    function pick(id, value) {
-      answers.picks[id] = value;
-      showApproaches();
-      refreshChoices();
-    }
-
-    function misfitWarning(misfit) {
-      const box = el("div", "starter-warning"), names = misfit.features.map(id => text(starterFeatures.find(f => f.id === id).name)).join(t("listSeparator"));
-      box.setAttribute("role", "status");
-      box.append(el("strong", "", t(misfit.better ? "starterMisfit" : "starterCaution", {names})), el("p", "", text(misfit.why)));
-      if (misfit.better) {
-        const kind = kindOf(misfit.better), better = approachOf(misfit.better);
-        box.append(button("entry-btn", t("starterSwitch", {name: text(better.name)}), () => {
-          answers.kind = kind.id; answers.approach = better.id;
-          refreshAll();
-          focusChosen();
-        }));
-      }
-      return box;
-    }
-
-    function warning(clash) {
-      const box = el("div", "starter-warning"), [id, name] = clash.better;
-      box.setAttribute("role", "status");
-      box.append(el("strong", "", t("starterClash", {names: clash.pair.map(([c, o]) => optionName(c, o)).join(t("listSeparator"))})), el("p", "", text(clash.why)),
-        button("entry-btn", t("starterFix", {name: nameOf(id), option: optionName(id, name)}), () => { pick(id, name); choiceBox.querySelector(`[data-choice="${id}"] summary`).focus(); }));
-      return box;
-    }
-
-    function choice(c, choices) {
-      const concept = mapConcepts.find(x => x.id === c.id), box = el("details", "starter-choice"), head = el("summary"), list = el("div", "starter-options");
-      box.dataset.choice = c.id;
-      box.style.setProperty("--accent", mapRegions.find(r => r.id === concept.region).accent);
-      head.append(el("span", "starter-choice-name", text(concept.name)), el("strong", "", optionName(c.id, c.value)));
-      if (c.value === "ask") head.classList.add("asking");
-      const radio = (value, title, ...body) => {
-        const label = el("label", "starter-option"), input = el("input"), words = el("span");
-        input.type = "radio"; input.name = "choice-" + c.id; input.value = value; input.checked = c.value === value;
-        input.addEventListener("change", () => { pick(c.id, value); choiceBox.querySelector(`[data-choice="${c.id}"] input:checked`).focus(); });
-        words.append(title, ...body);
-        label.append(input, words);
-        return label;
-      };
-      c.offer.forEach((name, i) => {
-        const o = ProjectPrompt.optionOf(c.id, name), title = el("strong", "", text(o.name));
-        if (i === 0) title.append(el("small", "", t("starterSuggested")));
-        list.append(radio(name, title, el("span", "starter-what", text(o.what)), fact("colPick", o.pick), fact("colCost", o.cost), fact("starterHow", ProjectPrompt.howOf({id: c.id, value: name}, choices, answers).how)));
-      });
-      if (c.layer !== "more") list.append(radio("ask", el("strong", "", t("starterAsk")), el("span", "starter-what", t("starterAskWhat"))));
-      const card = button("mini-btn", t("starterCard"), () => openConcept(c.id, card));
-      box.append(head, el("p", "starter-question", text(concept.question)), list, card);
-      remember(box, c.id);
-      return box;
-    }
+    const list = root.querySelector(".path-levels > ul"), row = list.querySelector(".open");
+    list.scrollTop = scrolled;
+    if (row && focused === row.firstChild.id) list.scrollTop = Math.min(Math.max(scrolled, row.offsetTop + row.offsetHeight - list.clientHeight), row.offsetTop);
+    if (focused) document.getElementById(focused)?.focus({preventScroll: true});
   }
 
-  // ---- 4 The prompt ----
-  function createPreview() {
-    const node = el("aside", "starter-preview"), head = el("h2", "", t("starterPrompt")), tabs = el("div", "starter-kinds"), body = el("pre"), said = el("p", "starter-said");
-    head.prepend(el("span", "step-number", "4"));
-    body.tabIndex = 0;
-    body.setAttribute("aria-label", t("starterPrompt"));
-    said.setAttribute("aria-live", "polite");
-    tabs.setAttribute("role", "group");
-    tabs.setAttribute("aria-label", t("starterPrompt"));
-    const versions = ["first", "next"].map(id => {
-      const b = button("tab", t("starterVersion_" + id), () => { version = id; show(); });
-      tabs.append(b);
-      return [id, b];
-    });
-    const note = el("p", "starter-note"), copy = button("entry-btn main-btn", t("starterCopy"), async () => {
+  function section(name, title, note, ...content) {
+    const box = el("section", name);
+    box.append(el("h2", "", t(title)), ...(note ? [el("p", "path-note", note)] : []), ...content);
+    return box;
+  }
+  function pressable(className, id, pressed, action, ...content) {
+    const b = button(className, undefined, action);
+    b.id = id;
+    b.setAttribute("aria-pressed", String(pressed));
+    b.append(...content);
+    return b;
+  }
+  const aspectOf = id => pathAspects.find(a => a.id === id);
+  // Plus and minus in the words of that strength, such as "+ cheaper".
+  function moved(id, steps) {
+    const aspect = aspectOf(id);
+    return el("span", steps > 0 ? "plus" : "minus", `${(steps > 0 ? "+" : "−").repeat(Math.min(2, Math.abs(steps)))} ${text(steps > 0 ? aspect.better : aspect.worse)}`);
+  }
+  function remember(details, id) {
+    details.open = open.has(id);
+    details.addEventListener("toggle", () => { if (details.isConnected) details.open ? open.add(id) : open.delete(id); });
+    // The toggle event comes a moment after opening, so a quick next choice would find the part closed again.
+    details.firstChild.id = "open-" + id;
+    details.firstChild.addEventListener("click", () => { details.open ? open.delete(id) : open.add(id); });
+    return details;
+  }
+
+  function platforms() {
+    const list = el("div", "path-cards"), note = pathPlatforms.find(p => p.id === answers.platform).note;
+    list.append(...pathPlatforms.map(p => pressable("path-card", "platform-" + p.id, p.id === answers.platform,
+      () => change({platform: p.id, path: null, picks: {}}), el("strong", "", text(p.name)), el("span", "", text(p.lead)))));
+    return section("path-platforms", "startWhere", null, list, ...(note ? [el("p", "path-note", text(note))] : []));
+  }
+
+  function wants() {
+    const chips = el("div", "path-chips"), full = answers.wants.length === 2, words = el("dl", "path-meanings"), more = el("details", "path-more");
+    chips.append(...pathAspects.map(({id, name}) => {
+      const place = answers.wants.indexOf(id), chosen = place >= 0;
+      const chip = pressable("path-chip", "want-" + id, chosen, () => {
+        if (chosen) change({wants: answers.wants.filter(x => x !== id)});
+        else if (!full) change({wants: [...answers.wants, id]});
+      }, chosen ? `${place + 1} ${text(name)}` : text(name));
+      if (full && !chosen) chip.setAttribute("aria-disabled", "true");
+      return chip;
+    }));
+    words.append(...pathAspects.map(({name, what}) => { const box = el("div"); box.append(el("dt", "", text(name)), el("dd", "", text(what))); return box; }));
+    more.append(el("summary", "", t("startMeanings")), words);
+    return section("path-wants", "startWants", t("startWantsNote"), chips, remember(more, "meanings"));
+  }
+
+  function cards(path, suggested) {
+    const list = el("div", "path-cards"), all = StartRules.ofPlatform(answers.platform);
+    const fact = (label, value) => { const line = el("span"); line.append(el("b", "", t(label) + t("colon")), value); return line; };
+    list.append(...[suggested, ...all.filter(p => p !== suggested)].map(p => {
+      // The levels shown here are those of the suggested parts, the same ones the suggestion is made from.
+      const levels = levelsOf(p), used = fact("startUsed", text(p.used));
+      used.className = "path-used";
+      return pressable("path-card", "path-" + p.id, p === path, () => change({path: p.id, picks: {}}),
+        el("span", "path-tag", p === suggested ? t(answers.wants.length ? "startSuggestedFor" : "startSuggested") : ""), el("strong", "", text(p.name)), el("span", "path-made", text(p.made)),
+        el("span", "", text(p.what)), fact("startFits", text(p.fits)), ...answers.wants.map(id => { const line = el("span", "path-score"); line.append(el("b", "", text(aspectOf(id).name) + t("colon")), t("startOf", {n: levels[id].level, top})); return line; }), used);
+    }));
+    return section("path-choice", "startPaths", t("startPathsNote"), list);
+  }
+
+  function parts(path) {
+    const side = el("div", "path-side"), list = el("div");
+    const effects = list => {
+      const lines = el("ul", "path-effects");
+      lines.append(...list.map(([id, steps, reason]) => { const line = el("li"); line.append(el("strong", "", text(aspectOf(id).name)), " ", moved(id, steps), el("span", "path-why", text(reason))); return line; }));
+      return lines;
+    };
+    const itself = el("section", "path-part");
+    itself.append(el("h3", "", t("startItself", {name: text(path.name)})), effects(path.effects));
+    if (path.source) {
+      const line = el("p", "path-note", t("startSource") + t("colon")), link = el("a", "", path.source.title);
+      link.href = path.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      line.append(link);
+      itself.append(line);
+    }
+    list.append(itself, ...path.parts.map(part => {
+      const box = el("section", "path-part"), chips = el("div", "path-chips"), now = optionOf(part, answers.picks), card = button("mini-btn", t("startCard"), () => openConcept(part.card, card));
+      box.dataset.part = part.id;
+      card.id = "card-" + part.id;
+      chips.append(...part.options.map(o => pressable("path-chip", `${part.id}-${o.id}`, o === now, () => change({picks: {...answers.picks, [part.id]: o.id}}), text(o.name))));
+      box.append(el("h3", "", text(part.name)), chips, effects(now.effects), card);
+      return box;
+    }));
+    side.append(list, levels(path));
+    return section("path-parts", "startParts", null, side);
+  }
+
+  // ---- The levels. Only one is open at a time, so the panel never grows by more than one list. ----
+  function levels(path) {
+    const box = el("aside", "path-levels"), list = el("ul"), all = levelsOf(path, answers.picks);
+    list.append(...pathAspects.map(({id, name}) => {
+      const {level: n, total, sum} = all[id], row = el("li", "level"), bar = el("span", "level-bar"), word = el("span", "level-word");
+      const head = button("", undefined, () => { level = level === id ? null : id; render(page); });
+      row.classList.toggle("open", level === id);
+      row.classList.toggle("mine", answers.wants.includes(id));
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", t("startOf", {n, top}));
+      for (let i = 1; i <= top; i++) bar.append(el("i", i <= n ? "on" : ""));
+      if (n !== StartRules.middle) word.append(moved(id, n - StartRules.middle));
+      head.id = "level-" + id;
+      head.setAttribute("aria-expanded", String(level === id));
+      head.append(el("span", "level-arrow"), el("span", "level-name", text(name)), bar, word);
+      row.append(head);
+      if (level === id) {
+        const lines = el("ul", "level-sum"), line = (number, className, title, why) => {
+          const item = el("li"), words = el("span");
+          words.append(el("strong", "", title), ...(why ? [el("span", "path-why", why)] : []));
+          item.append(el("span", className, number), words);
+          return item;
+        };
+        lines.append(line(String(StartRules.middle), "", t("startMiddle")), ...sum.map(e => line(`${e.steps > 0 ? "+" : "−"}${Math.abs(e.steps)}`, e.steps > 0 ? "plus" : "minus", text(e.from), text(e.reason))),
+          line("=", "", t("startOf", {n, top}), !sum.length ? t("startNothing") : total > n ? t("startStops", {total, n}) : total < n ? t("startStopsLow", {total, n}) : null));
+        row.append(lines);
+      }
+      return row;
+    }));
+    box.append(el("h3", "", t("startLevels")), list, el("p", "path-note", t("startLevelsNote")));
+    box.setAttribute("aria-label", t("startLevels"));
+    return box;
+  }
+
+  // ---- The rules and their files ----
+  function rules(path) {
+    const list = el("ul", "path-rules"), chosen = StartRules.chosenRules(path, answers);
+    list.append(...StartRules.offered(path, answers.picks).map(rule => {
+      const item = el("li"), label = el("label"), box = el("input");
+      box.type = "checkbox"; box.id = "rule-" + rule.id; box.checked = chosen.includes(rule.id);
+      box.addEventListener("change", () => {
+        const without = key => answers[key].filter(id => id !== rule.id);
+        change(box.checked ? {on: [...without("on"), rule.id], off: without("off")} : {on: without("on"), off: [...without("off"), rule.id]});
+      });
+      label.append(box, el("strong", "", text(rule.name)), el("span", "", text(rule.why)), el("span", "", t("startRuleStops") + t("colon") + text(rule.stops)));
+      item.append(label);
+      return item;
+    }));
+    return section("path-guard", "startRulesTitle", t("startRulesNote"), list);
+  }
+
+  function files(path) {
+    const chosen = StartRules.chosenRules(path, answers), list = StartRules.files(path, chosen, text), installs = StartRules.installs(path, chosen), box = el("div");
+    if (chosen.includes("border")) box.append(el("p", "path-note", t("startFolders", {list: [path.kit.from.pathNot ?? path.kit.from.path, ...(path.kit.to.path.startsWith("^") ? [path.kit.to.path] : [])].map(x => x.slice(1)).join(t("listSeparator"))})));
+    if (installs.length) box.append(el("pre", "path-line", installs.join("\n")));
+    box.append(...list.map(file => fileBox(file.name, file.note && t(file.note), file.text)));
+    const brief = fileBox(t("startBrief"), t("startBriefNote"), StartRules.brief(path, answers.picks, chosen, text, t), "brief");
+    brief.classList.add("path-brief");
+    const over = button("clear-btn", t("startClear"), () => { answers = empty(); open.clear(); level = null; save(); render(page); scrollTo({top: 0, behavior: "instant"}); document.getElementById("platform-web").focus({preventScroll: true}); });
+    return section("path-files", "startFiles", t(!list.length ? "startNoFiles" : installs.length ? "startFilesNote" : "startFilesPlain"), box, brief, over);
+  }
+
+  function fileBox(name, note, content, id = name) {
+    const box = el("details", "path-file"), body = el("pre", "", content), said = el("p", "path-said"), copy = button("entry-btn", t("startCopy"), async () => {
       try {
-        await navigator.clipboard.writeText(body.textContent);
-        said.textContent = t("starterCopied");
+        await navigator.clipboard.writeText(content);
+        said.textContent = t("startCopied");
       } catch (e) {
         // Some browsers do not allow copying from a local file. The text is selected, so one key is enough.
         getSelection().selectAllChildren(body);
-        said.textContent = t("starterCopyYourself");
+        said.textContent = t("startCopyYourself");
       }
     });
-    node.append(head, tabs, note, copy, said, body);
-    function show() {
-      versions.forEach(([id, b]) => b.setAttribute("aria-pressed", String(id === version)));
-      note.textContent = t("starterVersionNote_" + version);
-      body.textContent = ProjectPrompt[version](complete(), locale());
-      said.textContent = "";
-    }
-    return {node, show};
+    said.setAttribute("aria-live", "polite");
+    body.tabIndex = 0;
+    body.setAttribute("aria-label", name);
+    box.append(el("summary", "", name), ...(note ? [el("p", "", note)] : []), body, copy, said);
+    return remember(box, id);
   }
 
   return {render, lend, giveBack};

@@ -115,7 +115,7 @@ function createDemo({el, button, text, t, go, starter, home}) {
     go("#home", true);
     if (next) go(next);
     else scrollTo({top: 0, behavior: "instant"});
-    document.querySelector(next ? "#starter-idea" : ".demo-btn")?.focus({preventScroll: true});
+    document.querySelector(next ? "#platform-web" : ".demo-btn")?.focus({preventScroll: true});
   }
 
   return {start};
