@@ -8,6 +8,8 @@ Learning every technology one by one takes a long time, and you only see how the
 - **How do the options differ?** Side-by-side comparisons instead of isolated tutorials.
 - **Why does the difference matter?** When to use something, when not to, and what it costs.
 
+**Working on it next?** [PLAN.md](PLAN.md) says what is finished, what comes next and how to start (in Chinese). Rules for AI tools are in [AGENTS.md](AGENTS.md).
+
 With that map in place you can go deep only where you need to, and a new language or framework becomes a variation of something you already understand.
 
 The learning path is: technology landscape → categories → individual technologies → relationships → features → implementation → practical understanding.
@@ -19,7 +21,7 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 | Page | What it shows |
 | --- | --- |
 | **The Whole Map** | 56 concepts in nine regions. Six layers run from programming languages through frameworks, architecture, backend and databases to deployment. Three bands cross all of them: fundamentals, testing and security, and working with AI. Point at a concept to see what it is connected to; select it to open its card. |
-| **Start a Project** | For the first day of a project. Say what you want to build, choose an approach and adjust the choices; the page writes a prompt that makes any AI chat follow them one step at a time. A second prompt continues in a new conversation. What you fill in stays in your browser. So far one approach is ready: a full-stack website. |
+| **Start a Project** | For the first day of a project. Say what you want to build, choose an approach and adjust the choices; the page writes a prompt that makes any AI chat follow them one step at a time. A second prompt continues in a new conversation. What you fill in stays in your browser. Five kinds of project and 14 approaches are ready. |
 | **Example Routes** | Four walks through a small online shop: a customer signs in, a customer places an order, a change goes live, and AI adds a feature. Each step leads to a concept. |
 | **Look Up a Word** | A search over every concept, option, tool and language, for words the AI used that you don't know yet. |
 | **How to Learn** | The top-down approach, the software project lifecycle (requirements → design → implementation → testing → deployment → operation), the three knowledge layers, and six questions to ask about any technology. |
@@ -47,6 +49,7 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/prompt-text.js`, `prompt.js` | The fixed words of the prompt, and the rules that put it together |
 | `map/starter.js` | The page for starting a project |
 | `map/data/demo.js`, `map/demo.js` | The guided demo: its example and steps, and how it is shown |
+| `map/data/detect.js`, `map/checkup.js` | Recognising what a running project uses, from its settings files. Not on a page yet; see `docs/plan/health-check.md` |
 | `map/text.js` | Labels on the map pages |
 | `map/logic.js` | Addresses, connections and word search |
 | `map/board.js`, `journey.js`, `lines.js` | The map, the drawing of a route, and the lines on both |
