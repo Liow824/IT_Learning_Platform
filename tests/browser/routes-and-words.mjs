@@ -69,7 +69,7 @@ test("a step can be chosen in the drawing", async () => {
 // ---- Looking up a word ----
 
 test("a word from the AI leads to the card that explains it", async () => {
-  await open("#map");
+  await open("#home");
   await page.fill(".lookup input", "JWT");
   await page.keyboard.press("Enter");
   assert.equal(await hash(), "#terms");

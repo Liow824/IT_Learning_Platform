@@ -24,10 +24,12 @@ export async function open(hash = "", {locale = "zh-CN", width = 1280, height = 
   problems.length = 0;
   page.on("pageerror", e => problems.push(e.message));
   page.on("console", m => { if (m.type() === "error") problems.push(m.text()); });
-  await page.addInitScript(value => {
+  const chooseLocale = await page.addInitScript(value => {
     if (location.protocol === "file:" && !localStorage.getItem("language-map-locale")) localStorage.setItem("language-map-locale", value);
   }, locale);
   await page.goto(url + hash);
+  // Left in place, a script that reads localStorage before the page does can make a reload lose what was saved. Only tests have it.
+  await chooseLocale.dispose();
 }
 
 export const hash = () => page.evaluate(() => location.hash);

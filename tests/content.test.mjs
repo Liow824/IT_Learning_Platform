@@ -3,7 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {loadMap} from "./load-map.mjs";
 
-const {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, languages} = loadMap();
+const {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, mapDemo, mapHome, pathAspects, pathPlatforms, startPaths, startRules, MapLogic, languages} = loadMap();
 const ids = new Set(mapConcepts.map(c => c.id));
 
 // Longest Chinese text allowed per field, so cards stay short enough to read at a glance.
@@ -30,13 +30,28 @@ test("the map has six layers and three bands, each with its own explanation", ()
 });
 
 test("every text exists in both languages, in the right language", () => {
-  for (const source of [mapRegions, mapStages, mapConcepts, mapTours, mapShop, mapLinks, mapText]) {
+  for (const source of [mapRegions, mapStages, mapConcepts, mapTours, mapShop, mapLinks, mapText, mapDemo, mapHome, pathAspects, pathPlatforms, startPaths, startRules]) {
     for (const [path, text] of texts(source)) {
       const where = `${path}: ${text.en ?? text.zh}`;
       assert.ok(text.en?.trim() && text.zh?.trim(), `missing language in ${where}`);
       assert.doesNotMatch(text.en, /[\u4e00-\u9fff]/, `Chinese inside English, ${where}`);
       if (!path.endsWith("name") && !/^\W*(\{names\})?\W*$/.test(text.zh)) assert.match(text.zh, /[\u4e00-\u9fff]/, `no Chinese in ${where}`);
     }
+  }
+});
+
+test("every square on the home page leads somewhere", () => {
+  const route = MapLogic.createRouter({pageIds: ["home", "map", "start", "review", "tours", "terms", "learn", "language", "components"], regions: mapRegions, concepts: mapConcepts, tours: mapTours});
+  assert.deepEqual(mapHome.map(s => s.id), ["make", "fix", "learn"]);
+  for (const {id, squares, more} of mapHome) {
+    assert.equal(squares.length, 6, id);
+    squares.forEach(([, to]) => assert.ok(to === "demo" || route(to), `${id}: ${to} leads nowhere`));
+    assert.ok(more.length, `${id} has nothing more to show`);
+    assert.equal(new Set(more).size, more.length, `${id} shows a concept twice`);
+    more.forEach(c => {
+      assert.ok(ids.has(c), `${id}: unknown concept ${c}`);
+      assert.ok(!squares.some(([, to]) => to === `#concept-${c}`), `${id}: ${c} already has a square`);
+    });
   }
 });
 

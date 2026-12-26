@@ -15,7 +15,7 @@ export function loadMap() {
     ...files.map(f => readFileSync(join(root, f), "utf8")),
     between("const languages = [", "const filterOptions"),
     between("const zhData = ", "const zhAreas = "),
-    "return {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, MapLogic, languages, zhData};"
+    "return {mapRegions, mapStages, mapConcepts, mapLinks, mapTours, mapShop, mapText, MapLogic, languages, zhData, pathAspects, pathPlatforms, startPaths, startRules, StartRules, reviewGroups, reviewChecks, reviewExample, ReviewRules, detectRules, ProjectCheckup, mapDemo, mapHome};"
   ].join("\n");
   return new Function(source)();
 }

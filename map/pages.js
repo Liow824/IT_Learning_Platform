@@ -1,4 +1,4 @@
-// The three map pages and the concept card. The page passes in its own helpers as "app":
+// The home page, the map pages, the pages for starting and reviewing a project, and the concept card. The page passes in its own helpers as "app":
 //   el, button            make elements
 //   locale()              "en" or "zh-CN"
 //   go(address, replace)  change the address after # and show what it stands for
@@ -6,6 +6,7 @@
 //   returnFocusTo(node)   where the keyboard goes when the dialog closes
 //   dialogOpen()          whether a dialog is in front of the page
 //   showLanguage(language, back), showTechnology(language, technology)   the older dialogs
+//   pageName(id)          the name of a page
 //   languages, languageText   the language catalogue
 //   pagesAbout(region)    buttons for the older pages that belong to a region
 function createMapPages(app) {
@@ -21,6 +22,13 @@ function createMapPages(app) {
   const openConcept = (id, opener) => { app.returnFocusTo(opener); go(`#concept-${id}`); };
   const terms = MapLogic.buildTerms({concepts: mapConcepts, languages: app.languages, languageText: app.languageText});
 
+  const starter = createStarter({el, button, text, t, openConcept});
+  const reviewer = createReviewer({el, button, text, t});
+  const lookup = word => { query = word; termRegion = ""; go("#terms"); };
+  const home = createHome({el, button, text, t, go, openConcept, lookup, demo: () => demo.start()});
+  const demo = createDemo({el, button, text, t, go, starter, home});
+  const menu = createMenu({el, button, t, go, label: app.pageName, demo: demo.start});
+
   // What the reader was doing, kept while they look elsewhere or switch the language.
   let selected = null, query = "", termRegion = "", marked = null;
 
@@ -29,23 +37,9 @@ function createMapPages(app) {
     const clear = () => { selected = null; board.select(null); }, readout = createReadout(clear);
     const board = createBoard({el, button, text, t, openRegion, open: openConcept, clear, pointed: id => readout.show(id, selected)});
     const note = el("p", "board-note", t("boardNote", {concepts: mapConcepts.length, regions: mapRegions.length}));
-    root.replaceChildren(entry(), readout.node, board.node, note);
+    root.replaceChildren(readout.node, board.node, note);
     board.select(selected);
     return board;
-  }
-
-  function entry() {
-    const box = el("div", "map-entry"), routes = el("div", "entry-routes"), list = el("div", "entry-list");
-    mapTours.forEach(tour => list.append(button("entry-btn", text(tour.name), () => go(`#tour-${tour.id}-1`))));
-    routes.append(el("p", "entry-label", t("firstVisit")), list);
-    const form = el("form", "lookup"), label = el("label", "entry-label", t("lookupLabel")), input = el("input"), submit = el("button", "entry-btn", t("lookupButton"));
-    input.type = "search"; input.id = "lookupInput"; input.placeholder = t("lookupHint"); input.autocomplete = "off";
-    label.htmlFor = input.id;
-    submit.type = "submit";
-    form.append(label, input, submit);
-    form.addEventListener("submit", e => { e.preventDefault(); query = input.value; termRegion = ""; go("#terms"); });
-    box.append(routes, form);
-    return box;
   }
 
   // The strip above the board: explains the three kinds of line, and names what a concept is connected to.
@@ -279,6 +273,7 @@ function createMapPages(app) {
   });
 
   const pages = {
+    menu,
     // Fills one page for an address such as {page: "map", region: "backend"}.
     render(root, route) {
       board = null;
@@ -287,8 +282,11 @@ function createMapPages(app) {
         return tour.show(route.step);
       }
       tour = null;
-      if (route.region) regionPage(root, route.region);
+      if (route.page === "home") home.render(root);
+      else if (route.region) regionPage(root, route.region);
       else if (route.page === "map") board = wholeMap(root);
+      else if (route.page === "start") starter.render(root);
+      else if (route.page === "review") reviewer.render(root);
       else if (route.page === "tours") tourList(root);
       else termsPage(root);
     },
