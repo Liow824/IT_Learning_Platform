@@ -366,15 +366,16 @@ body {background:linear-gradient(180deg,#0f172b,#02040a 1100px) #02040a;}
 }
 /* The menu at the side takes room from the board. */
 @media(min-width:921px) and (max-width:1360px) {
-  .with-menu {--band-width:122px;}
+  .with-menu {--band-width:128px;}
   .with-menu .map-layer {grid-template-columns:136px minmax(0,1fr); gap:0 14px;}
   .with-menu .map-band {padding-inline:8px;}
-  .with-menu .map-band .concept-chip {gap:6px; padding-inline:8px;}
+  .with-menu .map-band .concept-chip {gap:6px; padding-inline:7px; font-size:.8rem;}
   .with-menu .map-band .region-heading {font-size:.95rem;}
   .with-menu .readout {height:122px; gap:16px;}
 }
 @media(min-width:921px) and (max-width:1100px) {
   .with-menu .container {margin-inline:24px;}
+  .with-menu .readout {height:146px;}
   .with-menu .map-layer {grid-template-columns:minmax(0,1fr); gap:12px;}
   .with-menu .region-next {grid-column:1; margin-top:2px;}
 }
