@@ -1,4 +1,4 @@
-// Starting a project: from the map to a copied prompt.
+// Starting a project: from the home page to a copied prompt.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {hash, open, page, title, visiblePage} from "./open-page.mjs";
@@ -10,8 +10,8 @@ const showApproaches = async () => {
 };
 const choice = id => page.locator(`.starter-choice[data-choice="${id}"]`);
 
-test("the map leads to a new project, and the prompt follows every answer", async () => {
-  await open("#map");
+test("the home page leads to a new project, and the prompt follows every answer", async () => {
+  await open("#home");
   await page.click(".start-project");
   assert.equal(await hash(), "#start");
   assert.equal(await visiblePage(), "page-start");

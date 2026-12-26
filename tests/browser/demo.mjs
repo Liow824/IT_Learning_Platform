@@ -9,7 +9,7 @@ const running = () => page.locator(".demo[open]").count();
 
 for (const [locale, width, height] of [["zh-CN", 1280, 800], ["en", 1280, 720], ["en", 768, 1024], ["zh-CN", 390, 844], ["en", 320, 640]]) {
   test(`every step shows what it talks about, ${locale} at ${width} pixels`, async () => {
-    await open("#map", {locale, width, height});
+    await open("#home", {locale, width, height});
     await page.click(".demo-btn");
     const steps = await page.evaluate(() => mapDemo.steps.map(s => ({page: s.page, show: s.show ?? []})));
     for (const [i, step] of steps.entries()) {
@@ -38,13 +38,13 @@ for (const [locale, width, height] of [["zh-CN", 1280, 800], ["en", 1280, 720], 
 }
 
 test("the page behind the demo cannot be used", async () => {
-  await open("#map");
+  await open("#home");
   await page.click(".demo-btn");
   await next();
   const start = await page.locator(".start-project").boundingBox();
   await page.mouse.click(start.x + 20, start.y + 10);
   await page.mouse.click(5, 5);
-  assert.equal(await hash(), "#map");
+  assert.equal(await hash(), "#home");
   await next();
   const idea = await page.locator("#starter-idea").boundingBox();
   await page.mouse.click(idea.x + 20, idea.y + 10);
@@ -67,7 +67,7 @@ test("the example reaches the prompt, and the reader's own answers come back", a
   await page.fill("#starter-idea", "我的项目");
   await page.click('.starter-choice[data-choice="database-type"] summary');
   const before = await saved();
-  await page.goto(page.url().split("#")[0] + "#map");
+  await page.goto(page.url().split("#")[0] + "#home");
   await page.click(".demo-btn");
   for (let i = 0; i < 8; i++) await next();
   const text = await page.locator(".starter-preview pre").innerText();
@@ -86,15 +86,15 @@ test("the example reaches the prompt, and the reader's own answers come back", a
 
 test("it can be left at any step, with Escape, the button or the browser's Back", async () => {
   await open("#terms");
-  await page.goto(page.url().split("#")[0] + "#map");
+  await page.goto(page.url().split("#")[0] + "#home");
   const leave = [() => page.keyboard.press("Escape"), () => page.click(".demo-actions .clear-btn")];
   for (const way of leave) {
     await page.click(".demo-btn");
     for (let i = 0; i < 4; i++) await next();
     await way();
     assert.equal(await running(), 0);
-    assert.equal(await hash(), "#map");
-    assert.equal(await page.evaluate(() => document.activeElement.className), "entry-btn demo-btn");
+    assert.equal(await hash(), "#home");
+    assert.equal(await page.evaluate(() => document.activeElement.className), "home-square demo-btn");
     await page.click('.lookup button');
     assert.equal(await hash(), "#terms");
     await page.goBack();
@@ -107,7 +107,7 @@ test("it can be left at any step, with Escape, the button or the browser's Back"
 });
 
 test("it also works where the address cannot be replaced", async () => {
-  await open("#map");
+  await open("#home");
   await page.evaluate(() => { history.replaceState = () => { throw new Error("no"); }; });
   await page.click(".demo-btn");
   for (let i = 0; i < 11; i++) { await next(); await page.waitForTimeout(30); }
@@ -118,7 +118,7 @@ test("it also works where the address cannot be replaced", async () => {
 });
 
 test("the arrow keys move through the steps", async () => {
-  await open("#map");
+  await open("#home");
   await page.click(".demo-btn");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");

@@ -16,10 +16,11 @@ The learning path is: technology landscape → categories → individual technol
 
 ## Pages
 
-Open `language_learning_app_v4.html` in a browser; no installation or server is needed. Keep the `map` folder next to it. The page title is a dropdown that switches between:
+Open `language_learning_app_v4.html` in a browser; no installation or server is needed. Keep the `map` folder next to it. The menu at the side switches between the pages; on small screens it is a dropdown under the page title:
 
 | Page | What it shows |
 | --- | --- |
+| **Home** | Where every visit starts. Choose your situation (new software, existing software, programming languages) and see six places to go; more appear when you ask. A word the AI used can be looked up here too. |
 | **The Whole Map** | 56 concepts in nine regions. Six layers run from programming languages through frameworks, architecture, backend and databases to deployment. Three bands cross all of them: fundamentals, testing and security, and working with AI. Point at a concept to see what it is connected to; select it to open its card. |
 | **Start a Project** | For the first day of a project. Say what you want to build, choose an approach and adjust the choices; the page writes a prompt that makes any AI chat follow them one step at a time. A second prompt continues in a new conversation. What you fill in stays in your browser. Five kinds of project and 14 approaches are ready. |
 | **Example Routes** | Four walks through a small online shop: a customer signs in, a customer places an order, a change goes live, and AI adds a feature. Each step leads to a concept. |
@@ -28,9 +29,9 @@ Open `language_learning_app_v4.html` in a browser; no installation or server is 
 | **Language** | 32 programming languages filtered by area, with per-area comparisons, strengths, weaknesses and related technologies. |
 | **Language Differences** | The nine components every programming language has (syntax, data types, type system, operators, control flow, functions, paradigms, features, error handling). Pick a language to see how it fills in each one, plus its supporting ecosystem (standard library, compiler, runtime, SDK, package manager). |
 
-The Demo button on the first page walks a made-up reader through the site, from an idea for a small cup shop to the finished prompt. The page behind it cannot be used meanwhile, and nothing of the example is saved.
+The demo, on the home page and in the side menu, walks a made-up reader through the site, from an idea for a small cup shop to the finished prompt. The page behind it cannot be used meanwhile, and nothing of the example is saved.
 
-Every view has its own address: `#map`, `#start`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
+Every view has its own address: `#home`, `#map`, `#start`, `#region-backend`, `#concept-authentication`, `#tours`, `#tour-login-3`, `#terms`, `#learn`, `#language` and `#components`. All content is available in English and Simplified Chinese.
 
 A concept is either a **choice to make** (such as database type, with the options compared) or **something to understand** (such as HTTP). Each card says what it is, what goes wrong without it, the options with their price, what to start with, how the shop uses it, and what to tell, ask and check when AI writes that part. It also lists its sources and the day it was compared with them.
 
@@ -49,6 +50,8 @@ A concept is either a **choice to make** (such as database type, with the option
 | `map/prompt-text.js`, `prompt.js` | The fixed words of the prompt, and the rules that put it together |
 | `map/starter.js` | The page for starting a project |
 | `map/data/demo.js`, `map/demo.js` | The guided demo: its example and steps, and how it is shown |
+| `map/data/home.js`, `map/home.js` | The home page: its situations and squares, and how it is shown |
+| `map/menu.js` | The menu at the side |
 | `map/data/detect.js`, `map/checkup.js` | Recognising what a running project uses, from its settings files. Not on a page yet; see `docs/plan/health-check.md` |
 | `map/text.js` | Labels on the map pages |
 | `map/logic.js` | Addresses, connections and word search |

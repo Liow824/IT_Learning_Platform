@@ -9,8 +9,8 @@ const chip = id => page.locator(`#page-map .board [data-concept="${id}"]`);
 
 // ---- Pages and addresses ----
 
-test("a first visit shows the whole map", async () => {
-  await open();
+test("the map shows every region and concept", async () => {
+  await open("#map");
   assert.equal(await visiblePage(), "page-map");
   assert.equal(await page.locator("#page-map .board [data-concept]").count(), mapConcepts.length);
   for (const r of mapRegions) assert.ok(await page.locator(`#page-map .board [data-region="${r.id}"]`).isVisible(), r.id);
@@ -18,25 +18,25 @@ test("a first visit shows the whole map", async () => {
 
 test("an older page is gone from the screen after going back to the map", async () => {
   for (const older of ["learn", "language", "components"]) {
-    await open("#" + older);
+    await open("#" + older, {width: 390});
     assert.equal(await visiblePage(), "page-" + older);
     await page.locator("#pageSwitch").click();
-    await page.locator("#pageMenu .page-menu-item").first().click();
+    await page.click("#pageMenu >> text=全景地图");
     assert.equal(await visiblePage(), "page-map", `after ${older}`);
   }
 });
 
-test("every visit starts with the map, whatever was read last", async () => {
+test("every visit starts with the home page, whatever was read last", async () => {
   await open("#components");
   // The version before the map saved the last page under this name, so its readers still have it.
   await page.evaluate(() => localStorage.setItem("learning-platform-page", "components"));
   await page.goto("about:blank");
   await page.goto(address);
-  assert.equal(await visiblePage(), "page-map");
+  assert.equal(await visiblePage(), "page-home");
 });
 
 test("the map says how much it holds", async () => {
-  await open();
+  await open("#map");
   assert.equal(await page.locator("#page-map .board-note").innerText(), `一共 ${mapConcepts.length} 个概念，分成 ${mapRegions.length} 个领域。`);
 });
 
@@ -57,14 +57,14 @@ test("the older pages keep their addresses", async () => {
 
 test("an unknown address does not break the page", async () => {
   await open("#concept-nothing");
-  assert.equal(await visiblePage(), "page-map");
+  assert.equal(await visiblePage(), "page-home");
   assert.equal(await card().count(), 0);
 });
 
-test("the title menu lists the seven pages and opens them", async () => {
-  await open();
+test("the title menu lists the eight pages and opens them", async () => {
+  await open("", {width: 390});
   await page.click("#pageSwitch");
-  assert.equal(await page.locator("#pageMenu [role=menuitemradio]").count(), 7);
+  assert.equal(await page.locator("#pageMenu [role=menuitemradio]").count(), 8);
   await page.click("#pageMenu >> text=名词查询");
   assert.equal(await hash(), "#terms");
   assert.equal(await visiblePage(), "page-terms");

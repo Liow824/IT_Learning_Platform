@@ -9,7 +9,7 @@ import {pageFile} from "../load-map.mjs";
 import {bundle} from "../../tools/bundle.mjs";
 import {address, hash, open, page, problems, title, visiblePage} from "./open-page.mjs";
 
-const views = ["#map", "#start", "#region-backend", "#region-ai", "#concept-authentication", "#concept-indexing", "#tours", "#tour-login-3", "#terms", "#learn", "#language", "#components"];
+const views = ["#home", "#map", "#start", "#region-backend", "#region-ai", "#concept-authentication", "#concept-indexing", "#tours", "#tour-login-3", "#terms", "#learn", "#language", "#components"];
 
 test("switching the language keeps the reader in place", async () => {
   await open("#tour-login-3");
@@ -22,7 +22,7 @@ test("switching the language keeps the reader in place", async () => {
 
 test("English pages contain no Chinese", async () => {
   await open("#map", {locale: "en"});
-  for (const view of views.slice(0, 9)) {
+  for (const view of views.slice(0, 10)) {
     await page.goto(address + view);
     const text = await page.evaluate(() => {
       const open = document.querySelector("dialog[open]") || document.querySelector(".page:not([hidden])");

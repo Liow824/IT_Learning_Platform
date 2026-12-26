@@ -17,9 +17,9 @@ git checkout feat/guided-demo
 然后把下面这段贴给 AI：
 
 ```
-请先读 AGENTS.md 和 PLAN.md，再读 docs/plan/home-page.md。
-先不要改文件。用简单的中文告诉我：现在做到哪里、第一步要改哪些文件、怎么检查。
-等我说“可以”，只做 docs/plan/home-page.md 的任务 1。做完跑检查，告诉我结果，commit 并 push，然后停下来。
+请先读 AGENTS.md、PLAN.md 和 TODO.md。
+先不要改文件。用简单的中文告诉我：现在做到哪里、下一个任务是什么、要改哪些文件、怎么检查。
+等我说“可以”，只做那一个任务。做完跑检查，告诉我结果，commit 并 push，然后停下来。
 ```
 
 以后每次只要说：“读 PLAN.md 和 TODO.md，做下一个任务，做完停下来。”
@@ -41,7 +41,7 @@ git checkout feat/guided-demo
 | 全景地图：56 个概念、9 个领域、4 条实战路线 | 做好，已在 `main` | `map/data/concepts-*.js`、`map/board.js` |
 | 开始一个项目：5 种项目、14 个方案、17 组推荐组合 | 做好，没合并；prompt 还没在真的 AI 聊天里试过 | `map/starter.js`、`map/prompt.js`、`map/data/starters.js` |
 | 首页的 Demo：手工杯子网店，12 步 | 做好，没合并；使用者还没确认步骤和说明 | `map/demo.js`、`map/data/demo.js` |
-| 紫色首页 | 只有样板，真的首页还没改 | [样板和计划](docs/plan/home-page.md) |
+| 紫色首页 | 做好，没合并；使用者还没看过 | `map/home.js`、`map/menu.js`、`map/data/home.js` |
 | 项目体检 | 只有“从文件认出技术”的规则，没有页面 | `map/checkup.js`、`map/data/detect.js`、[计划](docs/plan/health-check.md) |
 
 每个文件放什么，写在 [README.md](README.md) 的“Changing the map”。
@@ -50,9 +50,11 @@ git checkout feat/guided-demo
 
 ### 1. 紫色首页
 
-详细步骤：[docs/plan/home-page.md](docs/plan/home-page.md)。现在一打开就是整张地图，一次看到太多东西。改成先选“做新软件、处理现有软件、学编程语言”，每种只先显示六格，地图放到菜单最后。
+**已经做好，等使用者看过。** 要改文字和去处，改 `map/data/home.js`；要改样子，改 `map/map.css` 的 “The home page” 和 “The menu at the side”。
 
-使用者选了“第二张紫色的”，也就是参考 roadmap.sh 的样子。样板可以直接双击打开：`docs/plan/home-example/index.html`。
+以前一打开就是整张地图，一次看到太多东西。现在先选“做新软件、处理现有软件、学编程语言”，每种只先显示六格，地图放到菜单最后。
+
+使用者选了“第二张紫色的”，也就是参考 roadmap.sh 的样子。当时的样板在 `docs/plan/home-example/index.html`，步骤在 [docs/plan/home-page.md](docs/plan/home-page.md)，都只是记录。
 
 ### 2. 试 prompt（要使用者自己做，随时可以做）
 
@@ -66,7 +68,7 @@ git checkout feat/guided-demo
 
 ### 3. 确认 Demo
 
-首页改好以后，从头走一遍 12 步，看文字和次序对不对。文字都在 `map/data/demo.js`。原则已经定了：手工杯子网店只用在 Demo，真的表格里只有灰色的提示字；Demo 进行时，后面的页面不能按，例子也不会存下来。
+从头走一遍 12 步，看文字和次序对不对。文字都在 `map/data/demo.js`。原则已经定了：手工杯子网店只用在 Demo，真的表格里只有灰色的提示字；Demo 进行时，后面的页面不能按，例子也不会存下来。
 
 ### 4. 合并到 main
 
@@ -82,7 +84,7 @@ git checkout feat/guided-demo
 
 ## 还要使用者决定的事
 
-- 紫色首页就照样板做吗？这份计划先当作“是”，因为使用者说了要紫色那张。
+- 真的紫色首页，样子和六格的内容可以吗？
 - 推荐组合够不够？还想加哪一种项目？
 - 体检第一次用哪个项目来试？最好是正在跑、你也很熟的软件项目，用 JavaScript／TypeScript、Flutter 或 C# 写的。
 - 要不要放到网上？
@@ -98,7 +100,6 @@ git checkout feat/guided-demo
 
 - prompt 没有在任何真的 AI 聊天里试过。
 - 体检的规则用 17 个网站模板试过，标明“读到”的都对；Flutter 和 C# 只用自己写的小例子试过，没有用过真的项目。
-- 紫色首页的样板只有中文，没有写自动检查。
 
 ## 两边同时做的时候
 

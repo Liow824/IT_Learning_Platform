@@ -14,12 +14,12 @@ const mapDemo = {
   ],
   steps: [
     {
-      page: "map",
+      page: "home",
       name: {en: "Imagine this is you", zh: "先假设你是这个人"},
       text: {en: "We take this example through the whole site. Everything is filled in for you; just press “Next step”.", zh: "我们用这个例子，把整个网站走一遍。内容会自动填好，你只要按“下一步”。"}
     },
     {
-      page: "map", show: [".start-project"],
+      page: "home", show: [".start-project"],
       name: {en: "A new project starts here", zh: "有新项目，就从这里开始"},
       text: {en: "This button opens the page where you turn an idea into a prompt. The demo opens it for you.", zh: "这个按钮会打开一页，把你的想法变成一段 prompt。Demo 会帮你打开。"}
     },
@@ -80,12 +80,12 @@ const mapDemo = {
       ]
     },
     {
-      page: "map", show: [".lookup"],
+      page: "home", show: [".lookup"],
       name: {en: "Look up words you don't know", zh: "看不懂的词，来这里查"},
       text: {en: "While building the shop, the AI may say “JWT” or “index”. Type the word here to see what it means and where it belongs in a project.", zh: "做网店时，AI 可能会说“JWT”或“索引”。在这里输入，就知道它是什么、属于项目的哪个部分。"}
     },
     {
-      page: "map",
+      page: "home",
       name: {en: "Now try it with your own project", zh: "换你做自己的项目"},
       text: {en: "The cup shop was only an example. Nothing of it was saved, and what you filled in yourself has not changed.", zh: "手工杯子网店只是示范，不会存下来。你自己填过的内容也没有改变。"}
     }

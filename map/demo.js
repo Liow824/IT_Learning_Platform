@@ -2,7 +2,8 @@
 // It is a modal dialog over the whole window, so the browser itself keeps mouse and keyboard away from the page.
 //   go(address, replace)   change the page
 //   starter                the page for starting a project; it lends itself to the example and gives the reader's answers back
-function createDemo({el, button, text, t, go, starter}) {
+//   home                   the home page, which shows its first situation for the demo
+function createDemo({el, button, text, t, go, starter, home}) {
   const gap = 14, edge = 12;   // between the light and the box, and between the box and the window
   let layer = null, light, box, n = 0;
 
@@ -26,6 +27,7 @@ function createDemo({el, button, text, t, go, starter}) {
     layer.showModal();
     addEventListener("resize", place);
     addEventListener("hashchange", leave);
+    home.showFirst();
     show(0);
   }
 
@@ -110,7 +112,7 @@ function createDemo({el, button, text, t, go, starter}) {
 
   function end(next) {
     close();
-    go("#map", true);
+    go("#home", true);
     if (next) go(next);
     else scrollTo({top: 0, behavior: "instant"});
     document.querySelector(next ? "#starter-idea" : ".demo-btn")?.focus({preventScroll: true});

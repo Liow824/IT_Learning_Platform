@@ -6,7 +6,6 @@ const mapText = {
   listSeparator: {en: ", ", zh: "、"},
 
   // Whole map
-  firstVisit: {en: "New here? Follow one example from start to finish.", zh: "第一次来？跟着一个例子走一遍。"},
   lookupLabel: {en: "Did the AI use a word you don't know?", zh: "AI 说了一个你看不懂的词？"},
   lookupHint: {en: "For example JWT, index, container", zh: "例如 JWT、索引、容器"},
   lookupButton: {en: "Look it up", zh: "查一下"},
@@ -98,14 +97,20 @@ const mapText = {
     zh: "地图上没有“{word}”。可以换成英文缩写再试，或者直接问 AI：“{word} 是什么？属于项目的哪个部分？”"
   },
 
+  // The home page and the menu at the side
+  homeMore: {en: "Show {n} more", zh: "再看 {n} 个有关的"},
+  homeLess: {en: "Show less", zh: "收起来"},
+  sideMenu: {en: "Pages", zh: "网站菜单"},
+  sideWelcome: {en: "First time here?", zh: "第一次来？"},
+  sideSteps: {en: "Follow one example in {n} steps.", zh: "跟着一个例子走 {n} 步。"},
+  sideDemo: {en: "Watch the demo", zh: "看 Demo"},
+
   // The guided demo
-  demoEntry: {en: "Demo: see how it works", zh: "看 Demo：怎么用这个网站"},
   demoSkip: {en: "Leave the demo", zh: "退出 Demo"},
   demoHome: {en: "Back to the home page", zh: "回到首页"},
   demoOwn: {en: "Start my own project", zh: "开始我自己的项目"},
 
   // Starting a project
-  starterEntry: {en: "Start a project: get a prompt for the AI", zh: "开始一个项目：生成给 AI 的 prompt"},
   starterDescribe: {en: "Say what you want to build", zh: "说清要做什么"},
   starterField_idea: {en: "The project, in one sentence", zh: "用一句话说这个项目"},
   starterIdeaHint: {en: "For example: a small online shop for handmade cups", zh: "例如：一家卖手工杯子的小网店"},
